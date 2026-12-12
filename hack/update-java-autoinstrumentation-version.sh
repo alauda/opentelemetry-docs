@@ -8,26 +8,27 @@
 #   ./hack/update-java-autoinstrumentation-version.sh <旧版本> <新版本>
 #
 # 示例：
-#   ./hack/update-java-autoinstrumentation-version.sh 2.26.1 2.29.0
+#   ./hack/update-java-autoinstrumentation-version.sh 2.30.0 2.34.0-1
 
 set -euo pipefail
 
 if [[ $# -ne 2 ]]; then
   echo "用法：$0 <旧版本> <新版本>" >&2
-  echo "示例：$0 2.26.1 2.29.0" >&2
+  echo "示例：$0 2.30.0 2.34.0-1" >&2
   exit 1
 fi
 
 OLD_VERSION="$1"
 NEW_VERSION="$2"
 
-VERSION_RE='^[0-9]+\.[0-9]+\.[0-9]+$'
+# 上游镜像 tag 可带 revision 后缀，如 2.34.0-1
+VERSION_RE='^[0-9]+\.[0-9]+\.[0-9]+(-[0-9]+)?$'
 if ! [[ "$OLD_VERSION" =~ $VERSION_RE ]]; then
-  echo "错误：旧版本 '$OLD_VERSION' 不符合 X.Y.Z 格式" >&2
+  echo "错误：旧版本 '$OLD_VERSION' 不符合 X.Y.Z 或 X.Y.Z-N 格式" >&2
   exit 1
 fi
 if ! [[ "$NEW_VERSION" =~ $VERSION_RE ]]; then
-  echo "错误：新版本 '$NEW_VERSION' 不符合 X.Y.Z 格式" >&2
+  echo "错误：新版本 '$NEW_VERSION' 不符合 X.Y.Z 或 X.Y.Z-N 格式" >&2
   exit 1
 fi
 
@@ -49,7 +50,7 @@ IMAGE_NAME='autoinstrumentation-java'
 OLD_IMAGE_TAG="${IMAGE_NAME}:${OLD_VERSION}"
 NEW_IMAGE_TAG="${IMAGE_NAME}:${NEW_VERSION}"
 
-# 版本号仅包含数字和点，因此只需转义点号即可用于正则表达式。
+# 版本号只含数字、点和连字符，只需转义点号即可用于正则表达式。
 OLD_VERSION_RE="${OLD_VERSION//./\\.}"
 TARGET_RE="${IMAGE_NAME}:${OLD_VERSION_RE}([^[:alnum:]_.-]|$)"
 

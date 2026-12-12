@@ -81,10 +81,10 @@ $ yarn install
 ./hack/update-java-autoinstrumentation-version.sh <旧版本> <新版本>
 ```
 
-例如，将镜像版本从 `2.26.1` 更新为 `2.29.0`：
+版本号格式为 `X.Y.Z`，可带上游镜像的 revision 后缀，例如 `2.34.0-1`。例如，将镜像版本从 `2.30.0` 更新为 `2.34.0-1`：
 
 ```bash
-./hack/update-java-autoinstrumentation-version.sh 2.26.1 2.29.0
+./hack/update-java-autoinstrumentation-version.sh 2.30.0 2.34.0-1
 ```
 
 ### OTel 新版本内容同步更新
