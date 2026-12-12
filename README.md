@@ -67,22 +67,26 @@ $ yarn install
    ./hack/update-otel-version.sh 0.158.0 0.165.0
    ```
 
-   正式版发布后，把 rc 版本换成正式版本：
+   正式版发布后，把 rc 版本换成正式版本。Collector 镜像的 rc 编号与 Operator 不同，需要单独替换：
 
    ```bash
-   ./hack/update-otel-version.sh 0.165.0-rc.2 <正式版本>
+   # Operator
+   ./hack/update-otel-version.sh 0.165.0-rc.2 <Operator 正式版本>
+   # Collector 镜像（升级文档示例输出）
+   ./hack/update-otel-version.sh 0.165.0-rc.1 <Collector 正式版本>
    ```
 
    脚本会自动查找 `./docs/en/` 下所有包含旧版本号的 `.mdx` 文件，并将其中的旧版本号全部替换为新版本号；运行结束后会输出被修改的文件列表。
 
-4. 使用 `git diff` 检查改动是否符合预期。正文里描述升级前版本的句子（例如升级文档开头的“从 v2.1（Operator 0.157.0）升级”）也会被替换，需要手工还原：
+4. 使用 `git diff` 检查改动是否符合预期：
 
    ```bash
    git diff docs/en/
    ```
 
-5. 本地运行 `yarn dev` 预览相关页面，确认渲染无异常。
-6. 确认无误后提交改动并发起 PR。
+5. 发布新的小版本时，先完成上面的替换，再手写新版本的发布说明，并按新版本改写升级文档（`upgrading/upgrading-opentelemetry.mdx`）。顺序反过来的话，新写的“从旧版本升级”中的旧版本号会被脚本一并替换掉。
+6. 本地运行 `yarn dev` 预览相关页面，确认渲染无异常。
+7. 确认无误后提交改动并发起 PR。
 
 > 提示：若想新增其它需要随版本一起更新的文件类型或目录，可直接编辑 `hack/update-otel-version.sh` 中的 `grep -r --include='*.mdx'` 与 `DOCS_DIR` 配置。
 
