@@ -54,6 +54,12 @@ The zPages Extension serves an HTTP endpoint with real-time diagnostic data for 
 
 **Reference**: [zPages Extension Documentation](https://github.com/open-telemetry/opentelemetry-collector/blob/main/extension/zpagesextension/README.md)
 
+## Memory Limiter Extension \{#memory-limiter-extension}
+
+The Memory Limiter Extension prevents the Collector from running out of memory. Receivers that use the standard HTTP and gRPC server settings, such as the OTLP receiver, reference it in `middlewares` and reject requests before converting them, so it protects memory earlier than the Memory Limiter processor. Its settings are the same as those of the Memory Limiter processor, and its type name is `memory_limiter`. Its upstream stability level is beta.
+
+**Reference**: [Memory Limiter Extension Documentation](https://github.com/open-telemetry/opentelemetry-collector/blob/main/extension/memorylimiterextension/README.md)
+
 ## Headers Setter Extension \{#headers-setter-extension}
 
 The Headers Setter Extension sets request headers on outgoing requests of exporters, with values taken from the request context, such as the metadata of the incoming request, or from static values. Its type name is `headers_setter`.

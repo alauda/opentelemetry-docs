@@ -18,7 +18,7 @@ This release includes the following OpenTelemetry Collector components:
 - **[Processors](../../configuration/collector/processors.mdx)** (16): Batch, Memory Limiter, Resource Detection, Attributes, Resource, Span, Kubernetes Attributes, Filter, Cumulative-to-Delta, Group-by-Attributes, Transform, Tail Sampling, Probabilistic Sampling, Metric Start Time, Redaction, and Log Deduplication.
 - **[Exporters](../../configuration/collector/exporters.mdx)** (9): OTLP gRPC, OTLP HTTP, Debug, Prometheus, Prometheus Remote Write, Kafka, Load Balancing, File, and ClickHouse.
 - **[Connectors](../../configuration/collector/connectors.mdx)** (4): Count, Routing, Forward, and Spanmetrics.
-- **[Extensions](../../configuration/collector/extensions.mdx)** (10): BearerTokenAuth, OAuth2Client, File Storage, OIDC Auth, Jaeger Remote Sampling, Performance Profiler, Health Check, zPages, Headers Setter, and Kubernetes Leader Elector.
+- **[Extensions](../../configuration/collector/extensions.mdx)** (11): BearerTokenAuth, OAuth2Client, File Storage, OIDC Auth, Jaeger Remote Sampling, Performance Profiler, Health Check, zPages, Memory Limiter, Headers Setter, and Kubernetes Leader Elector.
 
 ## Auto-instrumentation Support
 
@@ -35,7 +35,7 @@ The OpenTelemetry Collector can be deployed in the following modes using the `Op
 
 ## New Features and Enhancements
 
-- **New Collector components**: the [ClickHouse exporter](../../configuration/collector/exporters.mdx#clickhouse-exporter), the [Redaction processor](../../configuration/collector/processors.mdx#redaction-processor), the [Log Deduplication processor](../../configuration/collector/processors.mdx#log-deduplication-processor), the [Headers Setter extension](../../configuration/collector/extensions.mdx#headers-setter-extension), and the [Kubernetes Leader Elector extension](../../configuration/collector/extensions.mdx#kubernetes-leader-elector-extension).
+- **New Collector components**: the [ClickHouse exporter](../../configuration/collector/exporters.mdx#clickhouse-exporter), the [Log Deduplication processor](../../configuration/collector/processors.mdx#log-deduplication-processor), and the [Kubernetes Leader Elector extension](../../configuration/collector/extensions.mdx#kubernetes-leader-elector-extension).
 - **New `OpenTelemetryCollector` fields**: `spec.revisionHistoryLimit`, `spec.imagePullSecrets`, `spec.enableServiceLinks`, and `spec.resizePolicy`. See [Collector Resource Options](../../configuration/collector/configuration-options.mdx#collector-resource-options).
 
 ## Fixed Issues
