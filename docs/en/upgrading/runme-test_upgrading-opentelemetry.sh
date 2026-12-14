@@ -186,16 +186,17 @@ test_upgrading_opentelemetry() {
         log_error "Collector 未被新 Operator 接管"
         return 1
     }
-    kubectl wait "opentelemetrycollector/${OTEL_COLLECTOR_NAME}" -n "$OTEL_COLLECTOR_NS" \
-        --for=jsonpath='{.status.scale.statusReplicas}'=1/1 --timeout=300s || {
-        log_error "等待 Collector 就绪失败"
-        return 1
-    }
-    output=$(runme run upgrade-otel:verify-collector-version 2>&1)
-    if ! __cmp_lines "$output" "+ $OTEL_COLLECTOR_NAME
+    # 版本先变，随后 Deployment 才滚动（READY 会短暂为 1/2），重试到滚动完成
+    local expected_lines="+ $OTEL_COLLECTOR_NAME
 + $version
 + 1/1
-+ opentelemetry-collector:"; then
++ opentelemetry-collector:" _
+    for _ in $(seq 1 30); do
+        output=$(runme run upgrade-otel:verify-collector-version 2>&1)
+        __cmp_lines "$output" "$expected_lines" && break
+        sleep 10
+    done
+    if ! __cmp_lines "$output" "$expected_lines"; then
         log_error "Collector 版本验证失败"
         log_error "实际输出: $output"
         return 1
