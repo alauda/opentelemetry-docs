@@ -1,6 +1,6 @@
 - name: acp
   base: /container_platform
-  version: "4.4"
+  version: "4.5"
 - name: distributed-tracing
   base: /distributed-tracing
   version: "2.1"

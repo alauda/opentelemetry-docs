@@ -1,0 +1,136 @@
+---
+weight: 10000
+---
+
+# Alauda Container Platform Application Observability 2.2.0
+
+Alauda Container Platform Application Observability 2.2.0 is delivered through Alauda Container Platform Application Observability Operator 0.165.0 and the upstream OpenTelemetry Collector 0.165.0. It provides a comprehensive solution for deploying and managing the OpenTelemetry Collector, along with streamlined workload instrumentation for cloud-native applications on Alauda Container Platform.
+
+:::note
+Only the features documented on this site are supported. Undocumented features are currently unsupported. If you need assistance with a specific feature, contact Alauda support.
+:::
+
+## Supported Components
+
+This release includes the following OpenTelemetry Collector components:
+
+- **[Receivers](../../configuration/collector/receivers.mdx)** (14): OTLP, Jaeger, Prometheus, Prometheus Remote Write, Zipkin, Kafka, Host Metrics, Kubernetes Objects, Kubelet Stats, Kubernetes Cluster, Kubernetes Events, Filelog, Journald, and OTLP JSON File.
+- **[Processors](../../configuration/collector/processors.mdx)** (16): Batch, Memory Limiter, Resource Detection, Attributes, Resource, Span, Kubernetes Attributes, Filter, Cumulative-to-Delta, Group-by-Attributes, Transform, Tail Sampling, Probabilistic Sampling, Metric Start Time, Redaction, and Log Deduplication.
+- **[Exporters](../../configuration/collector/exporters.mdx)** (9): OTLP gRPC, OTLP HTTP, Debug, Prometheus, Prometheus Remote Write, Kafka, Load Balancing, File, and ClickHouse.
+- **[Connectors](../../configuration/collector/connectors.mdx)** (4): Count, Routing, Forward, and Spanmetrics.
+- **[Extensions](../../configuration/collector/extensions.mdx)** (11): BearerTokenAuth, OAuth2Client, File Storage, OIDC Auth, Jaeger Remote Sampling, Performance Profiler, Health Check, zPages, Memory Limiter, Headers Setter, and Kubernetes Leader Elector.
+
+## Auto-instrumentation Support
+
+Alauda Container Platform Application Observability 2.2.0 supports [automatic instrumentation](../../configuration/instrumentation/auto-instrumentation.mdx) for six languages and runtimes, injecting the necessary libraries and configuration into application pods without requiring code changes: [Java](../../configuration/instrumentation/java-instrumentation.mdx), [Python](../../configuration/instrumentation/python-instrumentation.mdx), [Node.js](../../configuration/instrumentation/nodejs-instrumentation.mdx), [.NET](../../configuration/instrumentation/dotnet-instrumentation.mdx), [Go](../../configuration/instrumentation/go-instrumentation.mdx), and [Apache HTTP Server](../../configuration/instrumentation/apache-httpd-instrumentation.mdx).
+
+## Deployment Modes
+
+The OpenTelemetry Collector can be deployed in the following modes using the `OpenTelemetryCollector` custom resource:
+
+- **Deployment**: Standard deployment mode for centralized telemetry collection. This is the default mode.
+- **StatefulSet**: Deployment mode for workloads that require persistent state management.
+- **DaemonSet**: Deploys a Collector instance on every node for cluster-wide telemetry collection.
+- **Sidecar**: Injects a Collector container into application pods for pod-level telemetry collection.
+
+## New Features and Enhancements
+
+- **New Collector components**: the [ClickHouse exporter](../../configuration/collector/exporters.mdx#clickhouse-exporter), the [Log Deduplication processor](../../configuration/collector/processors.mdx#log-deduplication-processor), and the [Kubernetes Leader Elector extension](../../configuration/collector/extensions.mdx#kubernetes-leader-elector-extension).
+- **New `OpenTelemetryCollector` fields**: `spec.revisionHistoryLimit`, `spec.imagePullSecrets`, `spec.enableServiceLinks`, and `spec.resizePolicy`. See [Collector Resource Options](../../configuration/collector/configuration-options.mdx#collector-resource-options).
+
+## Fixed Issues
+
+This release includes the upstream fixes for the following security advisories:
+
+| Advisory | Severity | Description |
+| :------- | :------- | :---------- |
+| [GHSA-vf52-ppm4-c35w](https://github.com/open-telemetry/opentelemetry-collector/security/advisories/GHSA-vf52-ppm4-c35w) | High | The zstd decompression window of HTTP and gRPC receivers was unbounded, so a small request could exhaust the Collector memory. |
+| [GHSA-cx3c-rmcx-ff35](https://github.com/open-telemetry/opentelemetry-collector/security/advisories/GHSA-cx3c-rmcx-ff35) | Medium | Partitioned batching in the exporter queue could merge data from different metadata partitions into one request. |
+| [GHSA-xpvr-wrwx-rm99](https://github.com/open-telemetry/opentelemetry-collector-contrib/security/advisories/GHSA-xpvr-wrwx-rm99) | Medium | After the key file of the OIDC Auth extension was rotated through a symbolic link, revoked keys remained valid until the Collector restarted. |
+| [GHSA-m2j3-hx6v-pcqh](https://github.com/open-telemetry/opentelemetry-operator/security/advisories/GHSA-m2j3-hx6v-pcqh) | Medium | Converting an `OpenTelemetryCollector` between `v1alpha1` and `v1beta1` dropped the `denyFSAccessThroughSMs` setting. |
+
+## Upgrade Notes \{#upgrade-notes}
+
+This release moves from upstream Operator 0.157.0 and Collector 0.158.0 to Operator 0.165.0 and Collector 0.165.0. No component type is renamed in this release, but the following upstream changes can stop an existing configuration from starting or alter its output. Review them before upgrading, and follow [Upgrading Alauda Container Platform Application Observability](../../upgrading/upgrading-opentelemetry.mdx) for the procedure.
+
+### `OpenTelemetryCollector` v1alpha1 is no longer served \{#v1alpha1-not-served}
+
+The `v1alpha1` version of the `OpenTelemetryCollector` API is no longer served. Use `v1beta1`.
+
+### The Operator needs permissions for Roles and RoleBindings \{#rbac-roles}
+
+If you allowed the Operator to create RBAC resources automatically, as described in [Creating the Required RBAC Resources Automatically](../../installing/rbac-resources.mdx), add `roles` and `rolebindings` to the granted `ClusterRole` before upgrading. The Operator now also lists Roles and RoleBindings when it deletes a Collector. Without these permissions, the deletion never completes, and the Operator stops reconciling every other Collector.
+
+### Removed configuration fields \{#removed-fields}
+
+A Collector whose configuration still contains one of the following fields fails to start:
+
+| Component | Removed field | Replacement |
+| :-------- | :------------ | :---------- |
+| HTTP clients of exporters and extensions | `idle_conn_timeout`, `max_idle_conns`, `max_idle_conns_per_host` | The same fields under `keepalive` |
+| HTTP clients of exporters and extensions | `disable_keep_alives: true` | `keepalive::enabled: false` |
+| HTTP servers of receivers and extensions | `idle_timeout` | `keepalive::idle_timeout` |
+| HTTP servers of receivers and extensions | `keep_alives_enabled: false` | `keepalive::enabled: false` |
+| Transform processor | `flatten_data` | `flatten::log: true`, which also requires the `transform.flatten.logs` feature gate |
+| Kubernetes Attributes processor | `deployment_name_from_replicaset`, whatever its value | None. Remove the field. |
+| Kafka receiver and exporter | `auth::tls`, `auth::plain_text` | The top-level `tls` field, and `auth::sasl` with `mechanism: PLAIN` |
+| Kafka receiver and exporter | `resolve_canonical_bootstrap_servers_only` | None. Remove the field. |
+| Kafka receiver | `group_rebalance_strategy` | `group_rebalance_strategies` |
+| OTTL statements in the Filter processor, the Transform processor, and the Routing connector | The `Base64Decode` function | `Decode(<value>, "base64")` |
+
+In addition, a Collector fails to start if `spec.args.feature-gates` references a gate that upstream has removed, such as `receiver.prometheusreceiver.IgnoreScopeInfoMetric`, `processor.filter.defaultErrorModeIgnore`, `processor.transform.defaultErrorModeIgnore`, or `filelog.protobufCheckpointEncoding`, or if it disables `pkg.translator.prometheus.PermissiveLabelSanitization`.
+
+### The Kubernetes Attributes processor emits the stable attribute names \{#k8s-attributes-v1-names}
+
+The Kubernetes Attributes processor is now stable and emits the stable semantic convention names by default, without the previous names:
+
+| Previous attribute | Current attribute |
+| :----------------- | :---------------- |
+| `k8s.pod.labels.<key>` | `k8s.pod.label.<key>` |
+| `k8s.pod.annotations.<key>` | `k8s.pod.annotation.<key>` |
+| `k8s.namespace.labels.<key>` | `k8s.namespace.label.<key>` |
+| `k8s.namespace.annotations.<key>` | `k8s.namespace.annotation.<key>` |
+| `k8s.node.labels.<key>` | `k8s.node.label.<key>` |
+| `k8s.node.annotations.<key>` | `k8s.node.annotation.<key>` |
+| `container.image.tag` | `container.image.tags` |
+
+The attributes that you name explicitly with `tag_name` are not affected. Queries, dashboards, and downstream processors that read the previous names must be updated. To emit both names during the migration, set the following on the Collector:
+
+```yaml
+spec:
+  args:
+    feature-gates: "-processor.k8sattributes.DontEmitV0K8sConventions,processor.k8sattributes.EmitV1K8sConventions"
+```
+
+### The Jaeger and Zipkin receivers emit the current semantic conventions \{#jaeger-zipkin-semconv}
+
+The Jaeger receiver and the Zipkin receiver now translate incoming spans to the current semantic convention names. Trace searches, sampling policies, and span metric dimensions that use the previous names no longer match:
+
+| Receiver | Previous attribute | Current attribute |
+| :------- | :----------------- | :---------------- |
+| Jaeger, Zipkin | `http.status_code` | `http.response.status_code` |
+| Zipkin | `otel.library.name`, `otel.library.version` | `otel.scope.name`, `otel.scope.version` |
+| Zipkin | `faas.id` | `cloud.resource_id` |
+| Zipkin | `net.host.ip`, `net.peer.ip`, `peer.service` | `network.local.address`, `network.peer.address`, `service.peer.name` |
+
+The network attributes of the Zipkin receiver can no longer be switched back. The other changes are controlled by beta feature gates, such as `pkg.translator.zipkin.DontEmitV0HttpConventions` and `pkg.translator.jaeger.DontEmitV0HttpConventions`, which you can disable temporarily to keep the previous names.
+
+### Other changes to the Collector output \{#output-changes}
+
+- **Kubelet Stats receiver**: `container.cpu.usage`, `k8s.pod.cpu.usage`, and `k8s.node.cpu.usage`, and the utilization metrics derived from them, are now calculated from two consecutive scrapes, so the first scrape after the Collector starts does not report them. The deprecated resource attributes `aws.volume.id`, `fs.type`, `gce.pd.name`, `glusterfs.endpoints.name`, `glusterfs.path`, and `partition` have been removed.
+- **Prometheus exporters**: label names that begin with an underscore keep it, and are no longer prefixed with `key_`. This behavior can no longer be switched off.
+- **Prometheus receiver**: scope attributes are no longer read from the `otel_scope_info` metric, only from labels with the `otel_scope_` prefix. The `__scheme__` and `__metrics_path__` labels of scraped samples are no longer dropped from the data point attributes.
+- **Filelog receiver**: checkpoints are always written in protobuf format. Checkpoints in the previous JSON format are still read, and are converted on the next save. `ordering_criteria::top_n: 0` now matches all files instead of behaving like `1`.
+- **Collector internal metrics**: `otelcol_exporter_queue_batch_send_size` and `otelcol_exporter_queue_batch_send_size_bytes` are reported only for exporters that configure `sending_queue::batch`. The Kubernetes Attributes processor reports its internal metrics only in the new format.
+- **Operator**: if the Operator cannot parse `spec.config.service.telemetry`, it keeps the section unchanged and returns an admission warning, instead of adding the default Prometheus reader on port `8888`. A Collector configured this way does not expose its internal metrics to the `ServiceMonitor` that `spec.observability.metrics.enableMetrics` creates.
+
+### Auto-instrumentation agent versions \{#agent-versions}
+
+The Operator does not include pre-built instrumentation images, so the agent version is always the image that you set in the `Instrumentation` resource. When you upgrade an agent, note the following upstream boundaries:
+
+- .NET agent 1.20.0 and later no longer support .NET 8 and .NET 9.
+- Node.js agent 0.79.0 and later change the HTTP, network, and database semantic conventions. The Operator does not upgrade a Node.js agent across this version automatically.
+
+### The Batch processor is deprecated upstream \{#batch-deprecation}
+
+The Batch processor is still supported in this release and works as before. Upstream deprecates it in Collector 0.167.0 and plans to remove it in a later release, in favor of the batching built into each exporter, configured with `sending_queue::batch`. Plan to migrate your pipelines before you upgrade to a release that no longer includes it.

@@ -93,3 +93,15 @@ The Probabilistic Sampling Processor offers a lighter-weight alternative to the 
 The Metric Start Time Processor assigns start timestamps to metric points with cumulative aggregation temporality. This is particularly useful for adding start times to cumulative metrics produced by the Prometheus Receiver, which emits metric points without them.
 
 **Reference**: [Metric Start Time Processor Documentation](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/metricstarttimeprocessor/README.md)
+
+## Redaction Processor \{#redaction-processor}
+
+The Redaction Processor deletes span, log, and metric attributes that are not on an allowed list, and masks attribute values that match blocked patterns, such as credit card numbers or other sensitive data. Its type name is `redaction`.
+
+**Reference**: [Redaction Processor Documentation](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/redactionprocessor/README.md)
+
+## Log Deduplication Processor \{#log-deduplication-processor}
+
+The Log Deduplication Processor removes duplicate log records within a configured interval and emits a single record with a count of the duplicates. Its type name is `log_dedup`. The former name `logdedup` still works as a deprecated alias.
+
+**Reference**: [Log Deduplication Processor Documentation](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/logdedupprocessor/README.md)

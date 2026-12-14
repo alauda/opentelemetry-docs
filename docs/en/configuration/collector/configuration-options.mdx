@@ -75,8 +75,21 @@ Upstream renamed most component type identifiers to snake_case, and renamed the 
 
 | Component | Deprecated type name | Current type name |
 | :-------- | :------------------- | :---------------- |
+| Kubernetes Attributes processor | `k8sattributes` | `k8s_attributes` |
+| Resource Detection processor | `resourcedetection` | `resource_detection` |
+| Cumulative-to-Delta processor | `cumulativetodelta` | `cumulative_to_delta` |
+| Metric Start Time processor | `metricstarttime` | `metric_start_time` |
+| Host Metrics receiver | `hostmetrics` | `host_metrics` |
+| Filelog receiver | `filelog` | `file_log` |
+| Kubernetes Objects receiver | `k8sobjects` | `k8s_objects` |
+| Kubelet Stats receiver | `kubeletstats` | `kubelet_stats` |
+| OTLP JSON File receiver | `otlpjsonfile` | `otlp_json_file` |
+| Prometheus Remote Write receiver | `prometheusremotewrite` | `prometheus_remote_write` |
 | OTLP gRPC exporter | `otlp` | `otlp_grpc` |
 | OTLP HTTP exporter | `otlphttp` | `otlp_http` |
+| Prometheus Remote Write exporter | `prometheusremotewrite` | `prometheus_remote_write` |
+| Load Balancing exporter | `loadbalancing` | `load_balancing` |
+| Spanmetrics connector | `spanmetrics` | `span_metrics` |
 
 The deprecated names still work, so existing configurations keep running, but the Collector logs a warning for each affected component instance and upstream intends to remove the aliases in a future release:
 
@@ -85,7 +98,7 @@ warn  builders/builders.go:40  "otlp" alias is deprecated; use "otlp_grpc" inste
   {"otelcol.component.id": "otlp/traces", "otelcol.component.kind": "exporter", "otelcol.signal": "traces"}
 ```
 
-For the full list of renamed components, see the [v2.1.0 Release Notes](../../about/release-notes/v2-1-0.mdx#snake-case-names).
+The OTLP **receiver** keeps the type name `otlp`. Only the two exporters are renamed, so a configuration that uses `otlp` under `receivers` and `otlp_grpc` under `exporters` is correct and produces no warning.
 
 ## Configuration Parameters
 
@@ -127,7 +140,7 @@ service:
 
 Each pipeline independently processes its telemetry type, allowing you to configure different processing logic for traces, metrics, and logs based on your observability requirements.
 
-## Collector Resource Options
+## Collector Resource Options \{#collector-resource-options}
 
 The fields above live under `spec.config` and configure the Collector process itself. The `OpenTelemetryCollector` custom resource also exposes fields that control how the Operator deploys the Collector workload.
 
@@ -138,6 +151,10 @@ The fields above live under `spec.config` and configure the Collector process it
 | `spec.podManagementPolicy` | Sets the pod creation and termination order of the underlying StatefulSet. Applies only when `spec.mode` is `statefulset`. Defaults to `Parallel`. |
 | `spec.sessionAffinity` | Sets the session affinity of every Service the Operator creates for the Collector, mirroring `Service.spec.sessionAffinity`. Accepts `ClientIP`, which routes all requests from the same client IP to the same Collector replica, or `None`. Defaults to `None`. Has no effect in `sidecar` mode, which creates no Service. |
 | `spec.sessionAffinityConfig.clientIP.timeoutSeconds` | Sets how long a `ClientIP` affinity entry is retained, mirroring `Service.spec.sessionAffinityConfig`. Defaults to `10800` (3 hours). Only read when `spec.sessionAffinity` is `ClientIP`. |
+| `spec.revisionHistoryLimit` | Sets the number of old ReplicaSets or revisions kept for rollback by the underlying Deployment, StatefulSet, or DaemonSet. Defaults to `10`. |
+| `spec.imagePullSecrets` | Lists Secrets in the same namespace that are used to pull the images of the Collector pods, mirroring `Pod.spec.imagePullSecrets`. |
+| `spec.enableServiceLinks` | Sets `enableServiceLinks` on the Collector pods, which controls whether information about Services is injected into the pod environment variables. Defaults to `true`. |
+| `spec.resizePolicy` | Sets how the Collector container responds to in-place resource resizes, mirroring `Pod.spec.containers[].resizePolicy`. |
 | `spec.observability.metrics.enableMetrics` | Instructs the Operator to create `ServiceMonitor` or `PodMonitor` resources for the Collector. See [Configuring the Collector Metrics](../collector-metrics/index.mdx). |
 | `spec.observability.metrics.disablePrometheusAnnotations` | Prevents the Operator from stamping the default `prometheus.io/scrape`, `prometheus.io/port`, and `prometheus.io/path` annotations onto the pod template. Setting this to `true` on an existing Collector also removes annotations the Operator previously added, while leaving annotations you set yourself untouched. |
 

@@ -9,7 +9,7 @@ Each `Instrumentation` resource names the agent image it injects in `spec.<langu
 1. Updating the image reference in the `Instrumentation` resource
 2. Restarting the instrumented workloads, because a running pod keeps the agent version it started with
 
-The examples below upgrade the Java agent from 2.26.1 to 2.30.0. The same procedure applies to the other supported languages by substituting the corresponding field — `spec.python.image`, `spec.nodejs.image`, `spec.dotnet.image`, `spec.go.image`, or `spec.apacheHttpd.image`.
+The examples below upgrade the Java agent from 2.30.0 to 2.34.0-1. The same procedure applies to the other supported languages by substituting the corresponding field — `spec.python.image`, `spec.nodejs.image`, `spec.dotnet.image`, `spec.go.image`, or `spec.apacheHttpd.image`.
 
 :::note Why the Operator does not do this for you
 The Operator records the image it would inject by default in the `instrumentation.opentelemetry.io/default-auto-instrumentation-<language>-image` annotation, and on startup it rewrites `spec.<language>.image` for any language whose image still matches that recorded default. An image that you supply yourself never matches, so it is left untouched. That is always the case here, because the Operator provides the injection mechanism only and includes no pre-built instrumentation images: every `spec.<language>.image` holds an image that you built or sourced yourself.
@@ -17,7 +17,7 @@ The Operator records the image it would inject by default in the `instrumentatio
 
 **Prerequisites**
 
-- The **Alauda Container Platform Application Observability** (previously **Alauda Build of OpenTelemetry v2**) Operator is upgraded to 0.157.0, as described in [Upgrading Alauda Container Platform Application Observability](./upgrading-opentelemetry.mdx).
+- The **Alauda Container Platform Application Observability** Operator is upgraded to 0.165.0, as described in [Upgrading Alauda Container Platform Application Observability](./upgrading-opentelemetry.mdx).
 - The agent image to upgrade to is built or sourced by you and is pullable from the cluster. The Operator does not include pre-built instrumentation libraries or container images; see [Instrumentation Options](../configuration/instrumentation/instrumentation-options.mdx).
 - An active ACP CLI (`kubectl`) session by a cluster administrator with the `cluster-admin` role.
 
@@ -34,7 +34,7 @@ The Operator records the image it would inject by default in the `instrumentatio
 
     ```text {name=upgrade-instr:list-instrumentations-output}
     NAMESPACE          NAME              JAVA_IMAGE
-    otelv2-java-demo   acp-common-java   <registry>/opentelemetry-operator/autoinstrumentation-java:2.26.1
+    otelv2-java-demo   acp-common-java   <registry>/opentelemetry-operator/autoinstrumentation-java:2.30.0
     ```
 
 2. Set the environment variables used by the remaining commands:
@@ -44,7 +44,7 @@ The Operator records the image it would inject by default in the `instrumentatio
     export INSTR_NS="otelv2-java-demo"
     export INSTR_NAME="acp-common-java"
     # Java agent image to upgrade to
-    export JAVA_AGENT_IMAGE="<registry>/opentelemetry-operator/autoinstrumentation-java:2.30.0"
+    export JAVA_AGENT_IMAGE="<registry>/opentelemetry-operator/autoinstrumentation-java:2.34.0-1"
     ```
 
 3. Update the image reference:
@@ -103,8 +103,8 @@ The Operator records the image it would inject by default in the `instrumentatio
     **Example output**
 
     ```text {name=upgrade-instr:verify-agent-image-output}
-    otel-demo-consumer-for-test-7f69ffbbd6-fvgnv    <registry>/opentelemetry-operator/autoinstrumentation-java:2.30.0
-    otel-demo-provider-for-test-9d648d8ff-mn9rx     <registry>/opentelemetry-operator/autoinstrumentation-java:2.30.0
+    otel-demo-consumer-for-test-7f69ffbbd6-fvgnv    <registry>/opentelemetry-operator/autoinstrumentation-java:2.34.0-1
+    otel-demo-provider-for-test-9d648d8ff-mn9rx     <registry>/opentelemetry-operator/autoinstrumentation-java:2.34.0-1
     ```
 
     A pod listed without an image is not instrumented, either because it carries no injection annotation or because it was admitted before the annotation was added.
@@ -137,6 +137,6 @@ The Operator records the image it would inject by default in the `instrumentatio
 
 ## Version Considerations \{#version-considerations}
 
-- The `Instrumentation` API is unchanged in this release. Two optional fields are added: `spec.initContainerSecurityContext`, which sets the security context of the injected init containers, and `spec.go.securityContext`, which overrides the defaults of the Go sidecar. See [Security Context Configuration](../configuration/instrumentation/instrumentation-options.mdx#security-context-configuration).
-- The agents are released independently of the Operator and follow their own version streams. Review the release notes of the agent you are upgrading for behavior changes, such as new or renamed span attributes, before rolling it out to production.
-- The exporter endpoint configured in `spec.exporter.endpoint` is unaffected by the upgrade. The Java agent still defaults to the `http/protobuf` protocol, so the endpoint must address the Collector OTLP HTTP receiver on port `4318` unless `OTEL_EXPORTER_OTLP_PROTOCOL=grpc` is set explicitly.
+- The `Instrumentation` API is unchanged for the supported languages in this release.
+- .NET agent 1.20.0 and later no longer support .NET 8 and .NET 9. Keep a .NET agent earlier than 1.20.0 for applications that run on those versions.
+- Node.js agent 0.79.0 and later change the HTTP, network, and database semantic conventions. Review the queries and dashboards that use these attributes before you upgrade a Node.js agent across this version.

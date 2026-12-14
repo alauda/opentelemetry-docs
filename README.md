@@ -38,26 +38,42 @@ $ yarn install
 | `-n`, `--dry-run` | 只列出将要发生的替换（含文件名与行号），不写入文件 |
 | `-h`, `--help`    | 显示帮助                                           |
 
-版本号格式为 `X.Y.Z`，可带后缀，例如 `0.158.0`、`0.147.0-r0`、`0.156.0-rc.2`。
+版本号格式为 `X.Y.Z`，可带后缀，例如 `0.165.0`、`0.157.0-r1`、`0.165.0-rc.2`。
 
-脚本按完整版本号做边界匹配，因此 Operator 版本与 Collector 版本可以独立更新，互不干扰：用 `0.158.0` 替换时不会命中 `0.158.0-r1`，用 `0.156.0` 替换时也不会命中 `0.156.0-rc.2`。
+脚本按完整版本号做边界匹配，因此 Operator 版本与 Collector 版本可以独立更新，互不干扰：用 `0.165.0` 替换时不会命中 `0.165.0-rc.2`，用 `0.157.0` 替换时也不会命中 `0.157.0-r1`。
+
+以下历史版本记录不会被替换：
+
+- 兼容矩阵（`about/release-notes/compatibility-support-matrix.mdx`）与升级路径（`upgrading/index.mdx`）的表格行。新版本的行需要手工添加。
+- 各版本的发布说明（`about/release-notes/v*.mdx`）。
 
 #### 操作步骤
 
-1. 确认新的 Operator 版本（例如 `0.156.0-rc.2`）与 Collector 版本（例如 `0.158.0`）。
+1. 确认文档中现有的版本号和新版本号。以 v2.1 → v2.2 为例：Operator 安装包版本 `0.157.0-r1` → `0.165.0-rc.2`，Operator 版本 `0.157.0` → `0.165.0`，Collector 版本 `0.158.0` → `0.165.0`。
 2. 在仓库根目录先预览要改哪些地方：
 
    ```bash
-   ./hack/update-otel-version.sh --dry-run 0.147.0-r0 0.156.0-rc.2
+   ./hack/update-otel-version.sh --dry-run 0.157.0-r1 0.165.0-rc.2
    ```
 
-3. 确认无误后分别执行 Operator 与 Collector 版本的替换：
+3. 确认无误后依次执行替换。带后缀的版本先替换：
 
    ```bash
+   # Operator 安装包版本（CSV 名称、startingCSV 等）
+   ./hack/update-otel-version.sh 0.157.0-r1 0.165.0-rc.2
    # Operator 版本
-   ./hack/update-otel-version.sh 0.147.0-r0 0.156.0-rc.2
+   ./hack/update-otel-version.sh 0.157.0 0.165.0
    # Collector 版本
-   ./hack/update-otel-version.sh 0.147.0 0.158.0
+   ./hack/update-otel-version.sh 0.158.0 0.165.0
+   ```
+
+   正式版发布后，把 rc 版本换成正式版本。Collector 镜像的 rc 编号与 Operator 不同，需要单独替换：
+
+   ```bash
+   # Operator
+   ./hack/update-otel-version.sh 0.165.0-rc.2 <Operator 正式版本>
+   # Collector 镜像（升级文档示例输出）
+   ./hack/update-otel-version.sh 0.165.0-rc.1 <Collector 正式版本>
    ```
 
    脚本会自动查找 `./docs/en/` 下所有包含旧版本号的 `.mdx` 文件，并将其中的旧版本号全部替换为新版本号；运行结束后会输出被修改的文件列表。
@@ -68,8 +84,9 @@ $ yarn install
    git diff docs/en/
    ```
 
-5. 本地运行 `yarn dev` 预览相关页面，确认渲染无异常。
-6. 确认无误后提交改动并发起 PR。
+5. 发布新的小版本时，先完成上面的替换，再手写新版本的发布说明，并按新版本改写升级文档（`upgrading/upgrading-opentelemetry.mdx`）。顺序反过来的话，新写的“从旧版本升级”中的旧版本号会被脚本一并替换掉。
+6. 本地运行 `yarn dev` 预览相关页面，确认渲染无异常。
+7. 确认无误后提交改动并发起 PR。
 
 > 提示：若想新增其它需要随版本一起更新的文件类型或目录，可直接编辑 `hack/update-otel-version.sh` 中的 `grep -r --include='*.mdx'` 与 `DOCS_DIR` 配置。
 
@@ -81,10 +98,10 @@ $ yarn install
 ./hack/update-java-autoinstrumentation-version.sh <旧版本> <新版本>
 ```
 
-例如，将镜像版本从 `2.26.1` 更新为 `2.29.0`：
+版本号格式为 `X.Y.Z`，可带上游镜像的 revision 后缀，例如 `2.34.0-1`。例如，将镜像版本从 `2.30.0` 更新为 `2.34.0-1`：
 
 ```bash
-./hack/update-java-autoinstrumentation-version.sh 2.26.1 2.29.0
+./hack/update-java-autoinstrumentation-version.sh 2.30.0 2.34.0-1
 ```
 
 ### OTel 新版本内容同步更新

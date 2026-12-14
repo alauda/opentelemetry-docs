@@ -5,6 +5,10 @@
 # 同时适用于 Operator 版本（形如 0.156.0-rc.2、0.147.0-r0）与
 # Collector 版本（形如 0.158.0）。
 #
+# 历史版本记录不替换：
+#   - 兼容矩阵、升级路径两张表的表格行（以 | 开头）；
+#   - 各版本发布说明 about/release-notes/v*.mdx。
+#
 # 兼容 macOS（BSD sed/grep、bash 3.2）和 Linux（GNU sed/grep）。
 #
 # 用法：
@@ -16,11 +20,11 @@
 #
 # 示例：
 #   # 更新 Operator 版本
-#   ./hack/update-otel-version.sh 0.147.0-r0 0.156.0-rc.2
+#   ./hack/update-otel-version.sh 0.157.0-r1 0.165.0-rc.2
 #   # 更新 Collector 版本
-#   ./hack/update-otel-version.sh 0.147.0 0.158.0
+#   ./hack/update-otel-version.sh 0.158.0 0.165.0
 #   # 先预览再执行
-#   ./hack/update-otel-version.sh --dry-run 0.147.0 0.158.0
+#   ./hack/update-otel-version.sh --dry-run 0.158.0 0.165.0
 
 set -euo pipefail
 
@@ -32,13 +36,15 @@ usage() {
   -n, --dry-run   只列出将要发生的替换，不写入文件
   -h, --help      显示本帮助
 
-版本号格式：X.Y.Z，可带后缀，例如 0.158.0、0.147.0-r0、0.156.0-rc.2。
+版本号格式：X.Y.Z，可带后缀，例如 0.165.0、0.157.0-r1、0.165.0-rc.2。
+
+兼容矩阵、升级路径的表格行和各版本发布说明是历史记录，不会被替换。
 
 示例：
   # 更新 Operator 版本
-  update-otel-version.sh 0.147.0-r0 0.156.0-rc.2
+  update-otel-version.sh 0.157.0-r1 0.165.0-rc.2
   # 更新 Collector 版本
-  update-otel-version.sh 0.147.0 0.158.0
+  update-otel-version.sh 0.158.0 0.165.0
 EOF
 }
 
@@ -100,10 +106,37 @@ LEFT='(^|[^0-9.])'
 RIGHT='([^0-9A-Za-z_.+-])'
 MATCH_RE="${LEFT}${OLD_RE}(${RIGHT}|$)"
 
-# 收集包含目标版本号的文件（兼容 bash 3.2，不使用 mapfile）。
+# 历史版本记录：表格行保留不动的文件，以及整篇跳过的文件（相对 docs/en/）。
+HISTORY_TABLE_FILES='about/release-notes/compatibility-support-matrix.mdx upgrading/index.mdx'
+TABLE_ROW_RE='^[[:space:]]*[|]'
+
+# 0：整篇跳过；1：跳过表格行；2：全部替换。
+history_mode() {
+  local rel="${1#${DOCS_DIR}/}" f
+  case "$rel" in
+    about/release-notes/v[0-9]*.mdx) return 0 ;;
+  esac
+  for f in $HISTORY_TABLE_FILES; do
+    [[ "$rel" == "$f" ]] && return 1
+  done
+  return 2
+}
+
+# 输出文件中将被替换的行（带行号）。
+matched_lines() {
+  local rc=0
+  history_mode "$1" || rc=$?
+  case $rc in
+    0) ;;
+    1) grep -nE "$MATCH_RE" "$1" | grep -vE "^[0-9]+:${TABLE_ROW_RE#^}" || true ;;
+    *) grep -nE "$MATCH_RE" "$1" || true ;;
+  esac
+}
+
+# 收集包含待替换版本号的文件（兼容 bash 3.2，不使用 mapfile）。
 FILES=()
 while IFS= read -r line; do
-  [[ -n "$line" ]] && FILES+=("$line")
+  [[ -n "$line" && -n "$(matched_lines "$line")" ]] && FILES+=("$line")
 done < <(grep -rlE --include='*.mdx' "$MATCH_RE" "$DOCS_DIR" || true)
 
 if [[ ${#FILES[@]} -eq 0 ]]; then
@@ -117,7 +150,7 @@ if [[ "$DRY_RUN" == true ]]; then
   echo "[dry-run] 以下 ${#FILES[@]} 个文件包含 ${OLD_VERSION}，将被替换为 ${NEW_VERSION}："
   for file in "${FILES[@]}"; do
     echo "  ${file#${REPO_ROOT}/}"
-    grep -nE "$MATCH_RE" "$file" | sed -e 's/^/    /'
+    matched_lines "$file" | sed -e 's/^/    /'
   done
   echo "[dry-run] 未写入任何文件。"
   exit 0
@@ -127,13 +160,20 @@ echo "正在更新 ${#FILES[@]} 个文件：${OLD_VERSION} -> ${NEW_VERSION}"
 for file in "${FILES[@]}"; do
   # 单次 sed 会消费掉匹配右侧的分隔字符，导致同一行内相邻的版本号被跳过，
   # 因此反复替换直到文件内容不再变化。
+  # 历史表格行用 sed 地址取反跳过。
+  mode=2
+  history_mode "$file" || mode=$?
+  addr=''
+  if [[ $mode -eq 1 ]]; then
+    addr="/${TABLE_ROW_RE}/!"
+  fi
   round=0
   while [[ $round -lt 10 ]]; do
     cp "$file" "${file}.prev"
     # sed -i.bak 是 BSD sed 和 GNU sed 都支持的原地编辑形式；-E 启用 ERE。
     sed -E -i.bak \
-      -e "s/${LEFT}${OLD_RE}${RIGHT}/\\1${NEW_ESCAPED}\\2/g" \
-      -e "s/${LEFT}${OLD_RE}\$/\\1${NEW_ESCAPED}/g" \
+      -e "${addr}s/${LEFT}${OLD_RE}${RIGHT}/\\1${NEW_ESCAPED}\\2/g" \
+      -e "${addr}s/${LEFT}${OLD_RE}\$/\\1${NEW_ESCAPED}/g" \
       "$file"
     rm -f "${file}.bak"
     if cmp -s "$file" "${file}.prev"; then

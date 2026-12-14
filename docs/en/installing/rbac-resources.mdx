@@ -8,7 +8,7 @@ The Alauda Container Platform Application Observability Operator automatically c
 
 ## Automatic RBAC creation
 
-The Operator can automatically create the required `ClusterRole` and `ClusterRoleBinding` resources when the OpenTelemetry Collector configuration includes components that require cluster-wide access.
+The Operator can automatically create the required `ClusterRole` and `ClusterRoleBinding` resources when the OpenTelemetry Collector configuration includes components that require cluster-wide access. When the `k8s_attributes` processor is restricted to one namespace with `filter::namespace`, the Operator creates a `Role` and a `RoleBinding` in that namespace instead.
 
 :::note
 To enable the automatic RBAC creation capability, you must complete the steps in the [Procedure](#procedure) section below to grant the Operator the necessary permissions for managing cluster-level RBAC resources.
@@ -32,6 +32,10 @@ If creating a Collector fails with a permissions error even though the Operator 
 
 ### Procedure \{#procedure}
 
+:::warning
+Grant the Operator all four resource types in the following `ClusterRole`. If the Operator can manage `clusterroles` and `clusterrolebindings` but not `roles` and `rolebindings`, deleting a Collector for which it created RBAC resources never completes, and the Operator stops reconciling all other Collectors.
+:::
+
 1. Create the `ClusterRole`:
 
     ```bash {name=rbac:create-clusterrole}
@@ -46,6 +50,8 @@ If creating a Collector fails with a permissions error even though the Operator 
       resources:
       - clusterrolebindings
       - clusterroles
+      - rolebindings
+      - roles
       verbs:
       - create
       - delete

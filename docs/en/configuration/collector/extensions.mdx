@@ -53,3 +53,21 @@ The Health Check Extension exposes an HTTP endpoint for monitoring the Collector
 The zPages Extension serves an HTTP endpoint with real-time diagnostic data for instrumented components. It enables in-process debugging and gives visibility into traces and metrics without requiring an external backend, making it a useful tool for monitoring and troubleshooting the Collector's runtime behavior.
 
 **Reference**: [zPages Extension Documentation](https://github.com/open-telemetry/opentelemetry-collector/blob/main/extension/zpagesextension/README.md)
+
+## Memory Limiter Extension \{#memory-limiter-extension}
+
+The Memory Limiter Extension prevents the Collector from running out of memory. Receivers that use the standard HTTP and gRPC server settings, such as the OTLP receiver, reference it in `middlewares` and reject requests before converting them, so it protects memory earlier than the Memory Limiter processor. Its settings are the same as those of the Memory Limiter processor, and its type name is `memory_limiter`. Its upstream stability level is beta.
+
+**Reference**: [Memory Limiter Extension Documentation](https://github.com/open-telemetry/opentelemetry-collector/blob/main/extension/memorylimiterextension/README.md)
+
+## Headers Setter Extension \{#headers-setter-extension}
+
+The Headers Setter Extension sets request headers on outgoing requests of exporters, with values taken from the request context, such as the metadata of the incoming request, or from static values. Its type name is `headers_setter`.
+
+**Reference**: [Headers Setter Extension Documentation](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/headerssetterextension/README.md)
+
+## Kubernetes Leader Elector Extension \{#kubernetes-leader-elector-extension}
+
+The Kubernetes Leader Elector Extension uses a Kubernetes lease to elect a leader among Collector replicas, so that receivers which support it run on only one replica at a time. Its type name is `k8s_leader_elector`.
+
+**Reference**: [Kubernetes Leader Elector Extension Documentation](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/k8sleaderelector/README.md)
