@@ -13,7 +13,14 @@
 #       未设置时本测试以 SKIPPED 退出，不阻断编排。
 #
 # 部署 / 卸载步骤源自:
-#   servicemesh2-docs/charts/mesh-v2-test-suite/templates/java-otel-demo-configmap.yaml
+#   docs-runme-tests/charts/mesh-v2-test-suite/templates/java-otel-demo-configmap.yaml
+#
+# 可选环境变量（不设时按插件 ConfigMap 原样部署）：
+#   JAVA_OTEL_DEMO_AGENT_IMAGE      Java agent 完整镜像地址，优先级最高
+#   JAVA_OTEL_DEMO_AGENT_IMAGE_KEY  按插件镜像清单 images-by-key 的 key 取 Java agent 镜像
+#   JAVA_OTEL_DEMO_EXPORTER_ENDPOINT  Instrumentation 的导出端点
+# Operator 升级测试（run-otel-all.sh Case 4）用它们在旧版环境里以旧版 agent 部署示例，
+# 并把 span 发到 opentelemetry-collector/otel。
 
 set -e
 
@@ -23,18 +30,23 @@ set -e
 source "$FRAMEWORK_ROOT/framework/common.sh"
 source "$FRAMEWORK_ROOT/framework/verify.sh"
 
-# ── 常量 ──────────────────────────────────────────────────────────────────────
-# 示例命名空间（部署 Instrumentation 与示例工作负载）
-JAVA_OTEL_DEMO_NS="otelv2-java-demo"
-# mesh-v2-test-suite 集群插件所在命名空间（demo ConfigMap 与 manifest 均在此），
-# 取自 chart values.yaml 的 global.namespace；可用 MESH_V2_TEST_SUITE_NAMESPACE 覆盖。
-MESH_V2_SUITE_NS="${MESH_V2_TEST_SUITE_NAMESPACE:-cpaas-system}"
-# 保存 demo 部署清单与监控面板的 ConfigMap 名（mesh-v2-test-suite.name + -java-otel-demo）
-JAVA_OTEL_DEMO_CM="mesh-v2-test-suite-java-otel-demo"
+# shellcheck disable=SC1091
+source "$(dirname "${BASH_SOURCE[0]}")/_java-otel-demo-common.sh"
 
-# 是否启用 mesh-v2-test-suite 集群插件（本测试的前提）
-_use_test_suite_plugin() {
-    [ "${USE_MESH_V2_TEST_SUITE_PLUGIN:-false}" = "true" ]
+# 按可选环境变量修改 Instrumentation（须在部署工作负载前完成，Pod 准入时才注入 agent）
+_customize_instrumentation() {
+    local image="${JAVA_OTEL_DEMO_AGENT_IMAGE:-}" endpoint="${JAVA_OTEL_DEMO_EXPORTER_ENDPOINT:-}" patch
+    if [ -z "$image" ] && [ -n "${JAVA_OTEL_DEMO_AGENT_IMAGE_KEY:-}" ]; then
+        image=$(java_otel_demo_plugin_image "$JAVA_OTEL_DEMO_AGENT_IMAGE_KEY") || return 1
+    fi
+    [ -n "$image" ] || [ -n "$endpoint" ] || return 0
+
+    patch=$(jq -cn --arg image "$image" --arg endpoint "$endpoint" '{spec: (
+        (if $image == "" then {} else {java: {image: $image}} end)
+        + (if $endpoint == "" then {} else {exporter: {endpoint: $endpoint}} end))}')
+    log_info "修改 Instrumentation: $patch"
+    kubectl -n "$JAVA_OTEL_DEMO_NS" patch instrumentation "$JAVA_OTEL_DEMO_INSTRUMENTATION" \
+        --type=merge -p "$patch"
 }
 
 # 从 demo ConfigMap 取出指定 data 键内容并执行 kubectl apply。
@@ -95,6 +107,12 @@ test_java_instrumentation() {
     log_info "步骤 2: 部署 Instrumentation"
     _demo_apply 'java-instrumentation\.yaml' -n "$JAVA_OTEL_DEMO_NS" || {
         log_error "部署 Instrumentation 失败"
+        return 1
+    }
+
+    # 步骤 2.1: 按可选环境变量换 agent 镜像 / 导出端点
+    _customize_instrumentation || {
+        log_error "修改 Instrumentation 失败"
         return 1
     }
 
