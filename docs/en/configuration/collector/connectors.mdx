@@ -10,7 +10,7 @@ Connectors bridge two pipelines by acting as an exporter on one end and a receiv
 
 The Count Connector produces count-based metrics by tallying trace spans, span events, metrics, metric data points, and log records that flow through the exporter pipeline.
 
-**Reference**: [Count Connector Documentation](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/connector/countconnector/README.md)
+**Reference**: [Count Connector Documentation](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.158.0/connector/countconnector/README.md)
 
 ## Routing Connector
 
@@ -20,16 +20,16 @@ The Routing Connector directs logs, metrics, and traces to designated pipelines 
 The connector's `error_mode` defaults to `ignore`. When a routing condition fails to evaluate, the error is swallowed and the data falls through to the default pipeline instead of the failure being propagated. Set `error_mode: propagate` explicitly if routing errors must surface as pipeline errors.
 :::
 
-**Reference**: [Routing Connector Documentation](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/connector/routingconnector/README.md)
+**Reference**: [Routing Connector Documentation](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.158.0/connector/routingconnector/README.md)
 
 ## Forward Connector
 
 The Forward Connector joins two pipelines that share the same signal type into a single data flow.
 
-**Reference**: [Forward Connector Documentation](https://github.com/open-telemetry/opentelemetry-collector/blob/main/connector/forwardconnector/README.md)
+**Reference**: [Forward Connector Documentation](https://github.com/open-telemetry/opentelemetry-collector/blob/v0.158.0/connector/forwardconnector/README.md)
 
 ## Spanmetrics Connector
 
 The Spanmetrics Connector derives Request, Error, and Duration (R.E.D) metrics from span data, providing service-level performance indicators.
 
-**Reference**: [Spanmetrics Connector Documentation](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/connector/spanmetricsconnector/README.md)
+**Reference**: [Spanmetrics Connector Documentation](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.158.0/connector/spanmetricsconnector/README.md)
