@@ -82,12 +82,14 @@ _otel_upgrade_prepare() {
     }
 }
 
-# 等订阅出现指向目标 CSV 的 InstallPlan（文档批准步骤假定升级请求已存在）
+# 等订阅出现指向目标 CSV 的 InstallPlan（文档批准步骤直接批准 installPlanRef，须先等它指向升级）
+# 订阅 ResolutionFailed 或过半仍无升级请求时，加注解触发一次重新解析（同 approve_operator_upgrade）
 _otel_wait_upgrade_installplan() {
-    local plan csvs _
-    for _ in $(seq 1 60); do
+    local retries=60 plan csvs resolution resynced=false i
+    for ((i = 1; i <= retries; i++)); do
         plan=$(kubectl -n "$OTEL_OPERATOR_NS" get subscription "$OTEL_OPERATOR" \
             -o jsonpath='{.status.installPlanRef.name}' 2>/dev/null || true)
+        csvs=""
         if [ -n "$plan" ]; then
             csvs=$(kubectl -n "$OTEL_OPERATOR_NS" get installplan "$plan" \
                 -o jsonpath='{.spec.clusterServiceVersionNames[*]}' 2>/dev/null || true)
@@ -96,9 +98,20 @@ _otel_wait_upgrade_installplan() {
                 return 0
             fi
         fi
+        if [ "$resynced" = false ]; then
+            resolution=$(kubectl -n "$OTEL_OPERATOR_NS" get subscription "$OTEL_OPERATOR" \
+                -o jsonpath='{.status.conditions[?(@.type=="ResolutionFailed")].status}' 2>/dev/null || true)
+            if [ "$resolution" = "True" ] || [ "$i" -ge $((retries / 2)) ]; then
+                log_warn "订阅未出现升级请求（ResolutionFailed=${resolution:-<none>}），加注解触发重新解析"
+                kubectl -n "$OTEL_OPERATOR_NS" annotate subscription "$OTEL_OPERATOR" \
+                    "docs-runme-tests/resync=$(date +%s)" --overwrite >/dev/null || true
+                resynced=true
+            fi
+        fi
         sleep 10
     done
     log_error "等待指向 $OTEL_UPGRADE_TO_CSV 的 InstallPlan 超时（当前 ${plan:-<none>}: ${csvs:-<none>}）"
+    kubectl -n "$OTEL_OPERATOR_NS" get subscription "$OTEL_OPERATOR" -o jsonpath='{.status.conditions}' >&2 || true
     return 1
 }
 
