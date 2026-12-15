@@ -82,6 +82,10 @@ export OTEL_INSTANCE_NAME="otel"
 
 The Operator is subscribed with the `Manual` approval strategy, so the upgrade must be approved explicitly. For general background on Operator upgrades, see the Operator upgrade process in the Alauda Container Platform documentation.
 
+:::warning
+The Operator upgrade restarts every Collector that the Operator manages, including a Collector that pins `spec.image`, because the new Operator changes the Pod template of each Collector. Each Collector is replaced by a rolling update, during which senders can briefly fail to export telemetry and data buffered in the old Pods can be lost. Upgrade during a maintenance window.
+:::
+
 ### Upgrading via the web console
 
 Choose one of the following methods:
@@ -122,7 +126,7 @@ Choose one of the following methods:
 
 **Verification**
 
-The Operator upgrade restarts every managed Collector, including one that pins `spec.image`, which keeps running its pinned image. A Collector that does not pin `spec.image` picks up Collector 0.165.0 as soon as the Operator is upgraded:
+A Collector that pins `spec.image` keeps running its pinned image after the restart. A Collector that does not pin `spec.image` picks up Collector 0.165.0 as soon as the Operator is upgraded:
 
 ```bash {name=upgrade-otel:verify-collector-version}
 kubectl -n${OTEL_NS} get opentelemetrycollector ${OTEL_INSTANCE_NAME} \
