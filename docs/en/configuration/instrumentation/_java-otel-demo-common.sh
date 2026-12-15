@@ -17,6 +17,11 @@ MESH_V2_SUITE_NS="${MESH_V2_TEST_SUITE_NAMESPACE:-cpaas-system}"
 JAVA_OTEL_DEMO_CM="mesh-v2-test-suite-java-otel-demo"
 # 插件镜像清单 ConfigMap（data.images-by-key 每行 <key>=<完整地址>）
 MESH_V2_SUITE_MANIFEST_CM="mesh-v2-test-suite-manifest"
+# 插件镜像清单中新版 / 旧版 Java agent 的 key（旧版供 Operator 升级测试）
+JAVA_OTEL_DEMO_AGENT_KEY="autoinstrumentation-java"
+JAVA_OTEL_DEMO_PREVIOUS_AGENT_KEY="autoinstrumentation-java-previous"
+# 升级测试中示例的导出端点：install-opentelemetry.mdx 部署的 Collector
+JAVA_OTEL_DEMO_UPGRADE_EXPORTER_ENDPOINT="http://otel-collector.opentelemetry-collector.svc:4318"
 
 # 是否启用 mesh-v2-test-suite 集群插件（Java demo 测试的前提）
 _use_test_suite_plugin() {

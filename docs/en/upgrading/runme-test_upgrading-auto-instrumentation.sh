@@ -4,7 +4,8 @@
 #
 # 前提（run-otel-all.sh Case 4 编排）：
 #   1. upgrading-opentelemetry（OTEL_UPGRADE_PREPARE_ONLY=true）准备 v2.1 环境与 Collector
-#   2. java-instrumentation --no-cleanup 以旧版 Java agent 部署插件示例，导出到 opentelemetry-collector/otel
+#   2. java-instrumentation（JAVA_OTEL_DEMO_FOR_UPGRADE=true）--no-cleanup 以旧版 Java agent 部署插件示例，
+#      导出到 opentelemetry-collector/otel
 #   3. upgrading-opentelemetry 升级 Operator
 # 本脚本把示例的 Java agent 升级到新版。示例由 java-instrumentation --cleanup-only 清理，本脚本无 cleanup。
 #
@@ -47,7 +48,7 @@ test_upgrading_auto_instrumentation() {
     local new_image old_image output expected cmd
     new_image="${OTEL_JAVA_AGENT_TO_IMAGE:-}"
     if [ -z "$new_image" ]; then
-        new_image=$(java_otel_demo_plugin_image autoinstrumentation-java) || return 1
+        new_image=$(java_otel_demo_plugin_image "$JAVA_OTEL_DEMO_AGENT_KEY") || return 1
     fi
     old_image=$(kubectl -n "$JAVA_OTEL_DEMO_NS" get instrumentation "$JAVA_OTEL_DEMO_INSTRUMENTATION" \
         -o jsonpath='{.spec.java.image}')

@@ -16,11 +16,9 @@
 #   docs-runme-tests/charts/mesh-v2-test-suite/templates/java-otel-demo-configmap.yaml
 #
 # 可选环境变量（不设时按插件 ConfigMap 原样部署）：
-#   JAVA_OTEL_DEMO_AGENT_IMAGE      Java agent 完整镜像地址，优先级最高
-#   JAVA_OTEL_DEMO_AGENT_IMAGE_KEY  按插件镜像清单 images-by-key 的 key 取 Java agent 镜像
-#   JAVA_OTEL_DEMO_EXPORTER_ENDPOINT  Instrumentation 的导出端点
-# Operator 升级测试（run-otel-all.sh Case 4）用它们在旧版环境里以旧版 agent 部署示例，
-# 并把 span 发到 opentelemetry-collector/otel。
+#   JAVA_OTEL_DEMO_FOR_UPGRADE=true  Operator 升级测试（run-otel-all.sh Case 4）用：以旧版 agent
+#                                    部署示例，span 发到 opentelemetry-collector/otel
+#   OTEL_JAVA_AGENT_FROM_IMAGE       旧版 agent 完整镜像地址；不设时取插件清单的 autoinstrumentation-java-previous
 
 set -e
 
@@ -33,17 +31,15 @@ source "$FRAMEWORK_ROOT/framework/verify.sh"
 # shellcheck disable=SC1091
 source "$(dirname "${BASH_SOURCE[0]}")/_java-otel-demo-common.sh"
 
-# 按可选环境变量修改 Instrumentation（须在部署工作负载前完成，Pod 准入时才注入 agent）
+# 升级测试：把 Instrumentation 改成旧版 agent + 升级文档的 Collector（须在部署工作负载前完成，Pod 准入时才注入 agent）
 _customize_instrumentation() {
-    local image="${JAVA_OTEL_DEMO_AGENT_IMAGE:-}" endpoint="${JAVA_OTEL_DEMO_EXPORTER_ENDPOINT:-}" patch
-    if [ -z "$image" ] && [ -n "${JAVA_OTEL_DEMO_AGENT_IMAGE_KEY:-}" ]; then
-        image=$(java_otel_demo_plugin_image "$JAVA_OTEL_DEMO_AGENT_IMAGE_KEY") || return 1
+    [ "${JAVA_OTEL_DEMO_FOR_UPGRADE:-false}" = "true" ] || return 0
+    local image="${OTEL_JAVA_AGENT_FROM_IMAGE:-}" patch
+    if [ -z "$image" ]; then
+        image=$(java_otel_demo_plugin_image "$JAVA_OTEL_DEMO_PREVIOUS_AGENT_KEY") || return 1
     fi
-    [ -n "$image" ] || [ -n "$endpoint" ] || return 0
-
-    patch=$(jq -cn --arg image "$image" --arg endpoint "$endpoint" '{spec: (
-        (if $image == "" then {} else {java: {image: $image}} end)
-        + (if $endpoint == "" then {} else {exporter: {endpoint: $endpoint}} end))}')
+    patch=$(jq -cn --arg image "$image" --arg endpoint "$JAVA_OTEL_DEMO_UPGRADE_EXPORTER_ENDPOINT" \
+        '{spec: {java: {image: $image}, exporter: {endpoint: $endpoint}}}')
     log_info "修改 Instrumentation: $patch"
     kubectl -n "$JAVA_OTEL_DEMO_NS" patch instrumentation "$JAVA_OTEL_DEMO_INSTRUMENTATION" \
         --type=merge -p "$patch"
@@ -110,7 +106,7 @@ test_java_instrumentation() {
         return 1
     }
 
-    # 步骤 2.1: 按可选环境变量换 agent 镜像 / 导出端点
+    # 步骤 2.1: 升级测试时换旧版 agent 与导出端点
     _customize_instrumentation || {
         log_error "修改 Instrumentation 失败"
         return 1
