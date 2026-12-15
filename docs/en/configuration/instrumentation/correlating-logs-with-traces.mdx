@@ -106,7 +106,7 @@ The other OpenTelemetry languages also correlate logs with traces under zero-cod
 | Language | Reference | How correlation works |
 | --- | --- | --- |
 | Python | [Logs auto-instrumentation example](https://opentelemetry.io/docs/zero-code/python/logs-example/) | `opentelemetry-instrument` adds `otelTraceID` / `otelSpanID` to log records; set `OTEL_PYTHON_LOG_CORRELATION=true` to inject them into textual log output. |
-| Node.js | [`instrumentation-pino`](https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-pino), [`instrumentation-winston`](https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-winston), [`instrumentation-bunyan`](https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/instrumentation-bunyan) | Bundled in `@opentelemetry/auto-instrumentations-node`; each injects `trace_id` / `span_id` / `trace_flags` into log records by default. |
+| Node.js | [`instrumentation-pino`](https://github.com/open-telemetry/opentelemetry-js-contrib/tree/auto-instrumentations-node-v0.71.0/packages/instrumentation-pino), [`instrumentation-winston`](https://github.com/open-telemetry/opentelemetry-js-contrib/tree/auto-instrumentations-node-v0.71.0/packages/instrumentation-winston), [`instrumentation-bunyan`](https://github.com/open-telemetry/opentelemetry-js-contrib/tree/auto-instrumentations-node-v0.71.0/packages/instrumentation-bunyan) | Bundled in `@opentelemetry/auto-instrumentations-node`; each injects `trace_id` / `span_id` / `trace_flags` into log records by default. |
 | .NET | [Log to trace correlation](https://opentelemetry.io/docs/zero-code/dotnet/#log-to-trace-correlation) | The .NET Automatic Instrumentation auto-populates `TraceId` / `SpanId` / `TraceState` on `ILogger` records, with no configuration required. |
 
 :::note
@@ -115,6 +115,6 @@ Go is intentionally omitted: it has no runtime agent, and its eBPF-based auto-in
 
 ## References \{#references}
 
-- **[Logger MDC auto-instrumentation](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/docs/logger-mdc-instrumentation.md)** — the authoritative list of injected keys and supported logging libraries.
-- **[Logback MDC instrumentation README](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/instrumentation/logback/logback-mdc-1.0/library/README.md)** — pattern examples and configuration options.
+- **[Logger MDC auto-instrumentation](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/v2.26.1/docs/logger-mdc-instrumentation.md)** — the authoritative list of injected keys and supported logging libraries.
+- **[Logback MDC instrumentation README](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/v2.26.1/instrumentation/logback/logback-mdc-1.0/library/README.md)** — pattern examples and configuration options.
 - **[Java agent configuration](https://opentelemetry.io/docs/zero-code/java/agent/configuration/)** and **[suppressing specific instrumentation](https://opentelemetry.io/docs/zero-code/java/agent/disable/)** — how to toggle individual instrumentations.
