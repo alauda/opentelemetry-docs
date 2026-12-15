@@ -71,6 +71,13 @@ The Operator records the image it would inject by default in the `instrumentatio
       | .metadata.name'
     ```
 
+    **Example output**
+
+    ```text {name=upgrade-instr:list-workloads-output}
+    otel-demo-consumer-for-test
+    otel-demo-provider-for-test
+    ```
+
     :::note
     The injection annotation can also be set on the namespace, in which case every workload in that namespace is instrumented and the command above returns nothing. Adjust the selection to match how injection is enabled in your deployment, and cover `DaemonSet` and `StatefulSet` workloads the same way.
     :::
