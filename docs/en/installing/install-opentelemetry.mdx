@@ -15,7 +15,7 @@ Starting in ACP 4.5, **Alauda Container Platform Application Observability** (pr
 :::
 
 :::warning
-- Do not install `Alauda Build of OpenTelemetry` and `Alauda Container Platform Application Observability` in the same Kubernetes cluster, as this will result in functional conflicts.
+- Do not install `Alauda Build of OpenTelemetry` and `Alauda Container Platform Application Observability` in the same Kubernetes cluster, as this will result in functional conflicts. To move an existing `Alauda Build of OpenTelemetry` deployment to `Alauda Container Platform Application Observability`, see [Migrating](../migrating/index.mdx): the migration is performed with v2.1, not with this version.
 - Do not install `Alauda Service Mesh` and `Alauda Container Platform Application Observability` in the same Kubernetes cluster, as this will result in functional conflicts (`Alauda Service Mesh v2` supports integration with `Alauda Container Platform Application Observability`).
 - Do not deploy the OpenTelemetry Collector in the same namespace as the Operator. Create a separate namespace for the Collector instance.
 :::
