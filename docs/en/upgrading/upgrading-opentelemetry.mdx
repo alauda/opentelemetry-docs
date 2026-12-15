@@ -122,7 +122,7 @@ Choose one of the following methods:
 
 **Verification**
 
-The Operator upgrade restarts every managed Collector. A Collector that does not pin `spec.image` picks up Collector 0.165.0 as soon as the Operator is upgraded:
+The Operator upgrade restarts every managed Collector, including one that pins `spec.image`, which keeps running its pinned image. A Collector that does not pin `spec.image` picks up Collector 0.165.0 as soon as the Operator is upgraded:
 
 ```bash {name=upgrade-otel:verify-collector-version}
 kubectl -n${OTEL_NS} get opentelemetrycollector ${OTEL_INSTANCE_NAME} \
