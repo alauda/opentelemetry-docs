@@ -78,7 +78,12 @@ $ yarn install
 
    脚本会自动查找 `./docs/en/` 下所有包含旧版本号的 `.mdx` 文件，并将其中的旧版本号全部替换为新版本号；运行结束后会输出被修改的文件列表。
 
-   `apis/kubernetes_apis/opentelemetry-operator.mdx` 中的上游 API 链接固定指向 Operator 正式版本的 tag（如 `blob/v0.165.0/`），不用 `main`。替换 Operator 版本时会一并更新，更新后确认链接可访问。
+   上游 GitHub 链接固定指向正式版本的 tag，不用 `main`。替换版本号时会一并更新，更新后确认链接可访问：
+
+   - `apis/kubernetes_apis/opentelemetry-operator.mdx`：Operator 版本 tag（如 `blob/v0.165.0/`）。
+   - `configuration/collector/*.mdx`：Collector 版本 tag，`opentelemetry-collector` 与 `opentelemetry-collector-contrib` 同号。组件版本以 `alauda-opentelemetry-collector` 仓库的 `manifest.yaml` 为准；个别组件是 `v1.x` 模块版本（如 `k8sattributesprocessor v1.4.0`），与同批发布的 `v0.x` tag 是同一提交，仍用 `v0.x` tag。
+
+   Operator 与 Collector 旧版本号相同（如都是 `0.165.0`）而新版本号不同时，先执行的 Operator 替换会把 Collector 链接一起改掉，需手工改回 Collector 版本。
 
 4. 使用 `git diff` 检查改动是否符合预期：
 
