@@ -58,7 +58,7 @@ _otel_upgrade_prepare() {
     if [ "$installed" = "$OTEL_UPGRADE_FROM_CSV" ]; then
         log_info "$OTEL_OPERATOR 已是旧版 ${OTEL_UPGRADE_FROM_CSV}，跳过 Operator 准备"
     else
-        log_info "准备 1: 卸载现有 $OTEL_OPERATOR（${installed:-未安装}）"
+        log_info "准备 1: 卸载现有 ${OTEL_OPERATOR}（${installed:-未安装}）"
         ensure_operator_uninstalled "$OTEL_OPERATOR" "$OTEL_OPERATOR_NS" \
             "$OTEL_CRD_REGEX" uninstall-otel "$OTEL_CR_RESOURCES" || return 1
 
