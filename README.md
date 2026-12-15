@@ -78,6 +78,8 @@ $ yarn install
 
    脚本会自动查找 `./docs/en/` 下所有包含旧版本号的 `.mdx` 文件，并将其中的旧版本号全部替换为新版本号；运行结束后会输出被修改的文件列表。
 
+   `apis/kubernetes_apis/opentelemetry-operator.mdx` 中的上游 API 链接固定指向 Operator 正式版本的 tag（如 `blob/v0.165.0/`），不用 `main`。替换 Operator 版本时会一并更新，更新后确认链接可访问。
+
 4. 使用 `git diff` 检查改动是否符合预期：
 
    ```bash
