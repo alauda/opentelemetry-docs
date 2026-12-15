@@ -111,6 +111,11 @@ $ yarn install
 ./hack/update-java-autoinstrumentation-version.sh 2.30.0 2.34.0-1
 ```
 
+`configuration/instrumentation/correlating-logs-with-traces.mdx` 中的上游链接固定指向 tag，不用 `main`，脚本不会更新，需手工修改并确认可访问：
+
+- Java（`opentelemetry-java-instrumentation`）：文档中 Java agent 镜像版本对应的 tag，如镜像 `2.34.0-1` 对应 `blob/v2.34.0/`。
+- Node.js（`opentelemetry-js-contrib`）：Operator `versions.txt` 中 `autoinstrumentation-nodejs` 版本对应的元包 tag，如 `0.83.1-2` 对应 `tree/auto-instrumentations-node-v0.83.1/`。
+
 ### OTel 新版本内容同步更新
 
 让 AI 读取当前版本到新版本更新的内容：
