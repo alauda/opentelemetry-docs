@@ -1,10 +1,10 @@
-# Alauda Build of OpenTelemetry → Alauda Build of OpenTelemetry v2 迁移方案
+# Alauda Build of OpenTelemetry → Alauda Container Platform Application Observability 迁移方案
 
 ## 1. 背景与目标
 
 ### 1.1 背景
 
-`Alauda Build of OpenTelemetry`（以下简称 v1）基于上游 OpenTelemetry Operator/Collector `0.108.0` 构建，由 OLM 部署的 Operator 名为 `opentelemetry-operator`。`Alauda Build of OpenTelemetry v2`（以下简称 v2）基于 `0.147.0` 构建，OLM Operator 名为 `opentelemetry-operator2`。两者管理相同的 CRD（`OpenTelemetryCollector`、`Instrumentation`），由于 OLM 限制——**同一个 CRD 的所属 Operator 在集群中只能存在一个**——v1 与 v2 不能在同一个 Kubernetes 集群中并存，必须以 "卸载 v1 → 安装 v2" 的方式完成迁移。
+`Alauda Build of OpenTelemetry`（以下简称 v1）基于上游 OpenTelemetry Operator/Collector `0.108.0` 构建，由 OLM 部署的 Operator 名为 `opentelemetry-operator`。`Alauda Container Platform Application Observability`（以下简称 v2）基于 `0.147.0` 构建，OLM Operator 名为 `opentelemetry-operator2`。两者管理相同的 CRD（`OpenTelemetryCollector`、`Instrumentation`），由于 OLM 限制——**同一个 CRD 的所属 Operator 在集群中只能存在一个**——v1 与 v2 不能在同一个 Kubernetes 集群中并存，必须以 "卸载 v1 → 安装 v2" 的方式完成迁移。
 
 此外，v2 在 Java 自动注入方面发生了显著变化：v1 由 Alauda 提供定制的 Java OTel Agent 注入镜像，用户不需要在 `Instrumentation.spec.java.image` 字段中显式声明镜像；v2 不再随 Operator 提供 Java Agent 镜像，用户必须自行提供（开源镜像或自建镜像）。
 
@@ -79,7 +79,7 @@ v2 文档强制约定 Collector 与 Operator **必须不同命名空间**：
 
 v2 文档明确指出：
 
-> Do not install `Alauda Service Mesh` and `Alauda Build of OpenTelemetry v2` in the same Kubernetes cluster, as this will result in functional conflicts.
+> Do not install `Alauda Service Mesh` and `Alauda Container Platform Application Observability` in the same Kubernetes cluster, as this will result in functional conflicts.
 
 如集群中存在 ASM v1（`Alauda Service Mesh`），迁移 OpenTelemetry 至 v2 之前必须先迁移 ASM 至 ASM v2，否则会导致功能冲突。
 
@@ -255,7 +255,7 @@ kubectl get csv -A | grep opentelemetry-operator
 
 #### Step 4：安装 v2 Operator
 
-完整步骤参考 `docs/en/installing/install-opentelemetry.mdx` 的 "Installing the Alauda Build of OpenTelemetry v2 Operator"。关键命令：
+完整步骤参考 `docs/en/installing/install-opentelemetry.mdx` 的 "Installing the Alauda Container Platform Application Observability Operator"。关键命令：
 
 ```bash
 # 创建 Operator 命名空间
