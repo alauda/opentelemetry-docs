@@ -1,6 +1,6 @@
 # opentelemetry-docs
 
-Documentation for Alauda Build of OpenTelemetry v2
+Documentation for Alauda Container Platform Application Observability
 
 ## Documentation Dependencies
 
@@ -21,7 +21,7 @@ $ yarn install
 
 ## OTel 版本更新
 
-当 Alauda Build of OpenTelemetry 发布新版本时，使用 `hack/update-otel-version.sh` 批量更新 `./docs/en/` 下所有 `.mdx` 文档中出现的旧版本号。
+当 Alauda Container Platform Application Observability 发布新版本时，使用 `hack/update-otel-version.sh` 批量更新 `./docs/en/` 下所有 `.mdx` 文档中出现的旧版本号。
 
 ### 用法
 

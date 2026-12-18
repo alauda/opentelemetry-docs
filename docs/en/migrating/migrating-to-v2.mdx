@@ -2,9 +2,9 @@
 weight: 10
 ---
 
-# Migrating from Alauda Build of OpenTelemetry to Alauda Build of OpenTelemetry v2
+# Migrating from Alauda Build of OpenTelemetry to Alauda Container Platform Application Observability
 
-This document describes how to migrate an existing `Alauda Build of OpenTelemetry` (built on upstream OpenTelemetry Operator/Collector `0.108.0`) deployment to `Alauda Build of OpenTelemetry v2` (built on upstream `0.147.0`).
+This document describes how to migrate an existing `Alauda Build of OpenTelemetry` (built on upstream OpenTelemetry Operator/Collector `0.108.0`) deployment to `Alauda Container Platform Application Observability` (built on upstream `0.147.0`).
 
 The two distributions are delivered through different OLM packages — `opentelemetry-operator` and `opentelemetry-operator2` — but they own the same Custom Resource Definitions (`OpenTelemetryCollector` and `Instrumentation`). OLM does not allow two Operators to own the same CRDs simultaneously, therefore the migration must be performed as **uninstall v1 → install v2**, not as a side-by-side upgrade.
 
@@ -114,7 +114,7 @@ kubectl get clusterrolebinding otel-collector:cpaas-system:cluster-admin -o yaml
 ```
 
 :::note
-The backup files are only used as a configuration reference and as a rollback artifact. The `cpaas-system` `ServiceMonitor`, `ServiceAccount`, and `ClusterRoleBinding` backups are only needed if you later roll back integrations that depend on those v1 resources. When you rebuild resources on v2, follow the v2 conventions described in [Installing Alauda Build of OpenTelemetry v2](../installing/install-opentelemetry.mdx) and adjust as needed.
+The backup files are only used as a configuration reference and as a rollback artifact. The `cpaas-system` `ServiceMonitor`, `ServiceAccount`, and `ClusterRoleBinding` backups are only needed if you later roll back integrations that depend on those v1 resources. When you rebuild resources on v2, follow the v2 conventions described in [Installing Alauda Container Platform Application Observability](../installing/install-opentelemetry.mdx) and adjust as needed.
 :::
 
 ### Preparing the Java agent image \{#preparing-the-java-agent-image}
@@ -132,7 +132,7 @@ The OpenTelemetry Java agent has moved from the `1.x` series to the `2.x` series
 
 ### Check Collector configuration compatibility
 
-Alauda Build of OpenTelemetry v2 supports the components listed in the [v2.0.0 Release Notes](../about/release-notes/v2-0-0.mdx). Review every `receiver`, `processor`, `exporter`, `connector`, and `extension` referenced in your existing `OpenTelemetryCollector` resources and confirm that:
+Alauda Container Platform Application Observability supports the components listed in the [v2.0.0 Release Notes](../about/release-notes/v2-0-0.mdx). Review every `receiver`, `processor`, `exporter`, `connector`, and `extension` referenced in your existing `OpenTelemetryCollector` resources and confirm that:
 
 - Each component is included in the v2 supported component lists.
 - The configuration syntax matches the upstream `0.147.0` schema. Some fields have changed across the upstream release range. For example, the `spec.config.service.telemetry.metrics` configuration shape differs between the two versions.
@@ -209,7 +209,7 @@ Do not delete the `opentelemetrycollectors.opentelemetry.io` and `instrumentatio
 
 ### Install the v2 Operator \{#install-the-v2-operator}
 
-Follow [Installing the Alauda Build of OpenTelemetry v2 Operator](../installing/install-opentelemetry.mdx#installing-the-alauda-build-of-opentelemetry-v2-operator). The condensed CLI flow is:
+Follow [Installing the Alauda Container Platform Application Observability Operator](../installing/install-opentelemetry.mdx#installing-the-alauda-container-platform-application-observability-operator). The condensed CLI flow is:
 
 1. Confirm the available v2 Operator versions:
 
@@ -284,7 +284,7 @@ When you rebuild the `OpenTelemetryCollector` manifests from your v1 backup, the
     - **Alauda Container Platform Tracing integration**: keep using the same Collector namespace (typically `cpaas-system`) so that downstream services that reference the Collector service do not need to change.
     - **Alauda Service Mesh v2 integration**: keep the Collector in `istio-system` so the existing `Istio` `meshConfig.extensionProviders[].opentelemetry.service` remains valid.
 
-- **Component compatibility**. Every component used in `spec.config` must be supported on v2. For the recommended Collector configuration when integrating with `Alauda Distributed Tracing`, see <ExternalSiteLink name="distributed-tracing" href="/installing/installing-distributed-tracing-elasticsearch.html#deploying-the-opentelemetry-collector" children="Deploying the OpenTelemetry Collector" /> in the Alauda Distributed Tracing documentation. For other scenarios, follow [Deploying the OpenTelemetry Collector](../installing/install-opentelemetry.mdx#deploying-the-opentelemetry-collector) and adapt the example to your environment.
+- **Component compatibility**. Every component used in `spec.config` must be supported on v2. For the recommended Collector configuration when integrating with `Alauda Container Platform Distributed Tracing`, see <ExternalSiteLink name="distributed-tracing" href="/installing/installing-distributed-tracing-elasticsearch.html#deploying-the-opentelemetry-collector" children="Deploying the OpenTelemetry Collector" /> in the Alauda Container Platform Distributed Tracing documentation. For other scenarios, follow [Deploying the OpenTelemetry Collector](../installing/install-opentelemetry.mdx#deploying-the-opentelemetry-collector) and adapt the example to your environment.
 
 - **Feature gates**. v1 Collectors often pass Collector feature gates via `spec.args.feature-gates`. Many of those gates were either stabilized (and therefore no longer toggleable) or removed entirely in newer Collector versions, so reusing the v1 list can prevent the v2 Collector pod from starting. Strip `spec.args.feature-gates` from the backup and reintroduce only the gates that the v2 Collector version in use explicitly documents.
 
