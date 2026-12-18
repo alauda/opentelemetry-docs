@@ -34,7 +34,7 @@
     "docs/en/about/about-opentelemetry.mdx": {
       "sha256": "ce5ecef960b87d483a0483ff6d979a690f711b04e4c404d6926cb66c1d030099",
       "size": 2986,
-      "description": "Overview of Alauda Container Platform Application Observability, a vendor-neutral distribution of the upstream OpenTelemetry project for cloud-native telemetry collection. Describes the OpenTelemetry Collector's multi-format receiving, processing, and exporting capabilities, agent/gateway deployment topologies, auto-instrumentation, common use cases such as protocol translation and backend abstraction, and integration with Alauda Build of Jaeger; warns that OpenTelemetry provides no delivery guarantees, storage, or query backend.",
+      "description": "Overview of Alauda Container Platform Application Observability, a vendor-neutral distribution of the upstream OpenTelemetry project for cloud-native telemetry collection. Describes the OpenTelemetry Collector's multi-format receiving, processing, and exporting capabilities, agent/gateway deployment topologies, auto-instrumentation, common use cases such as protocol translation and backend abstraction, and integration with Alauda Container Platform Distributed Tracing; warns that OpenTelemetry provides no delivery guarantees, storage, or query backend.",
       "generation_method": "ai_agent_reading",
       "updated_at": "2026-05-16T09:38:59Z"
     },
@@ -300,7 +300,7 @@
     "docs/en/configuration/send-telemetry-data/sidecar-injection.mdx": {
       "sha256": "2e2adb09472c8b097a07b49f95193290789fa8de58135d6de3e1c060edc16c20",
       "size": 2724,
-      "description": "Step-by-step procedure for sending traces to the Collector via sidecar injection: create an `OpenTelemetryCollector` CR with `mode: sidecar` (OTLP gRPC/HTTP receivers, `memory_limiter` plus `batch` processors, OTLP exporter pointed at the Alauda Build of Jaeger v2 collector service like `jaeger-<example>-collector:4317` with `tls.insecure: true`), then add the `sidecar.opentelemetry.io/inject: \"true\"` annotation to the application Deployment's pod template so the Operator injects the Collector container into each pod. Prerequisites include the Alauda Container Platform Application Observability Operator, Alauda Build of Jaeger v2, and `cluster-admin` kubectl access.",
+      "description": "Step-by-step procedure for sending traces to the Collector via sidecar injection: create an `OpenTelemetryCollector` CR with `mode: sidecar` (OTLP gRPC/HTTP receivers, `memory_limiter` plus `batch` processors, OTLP exporter pointed at the Alauda Container Platform Distributed Tracing collector service like `jaeger-<example>-collector:4317` with `tls.insecure: true`), then add the `sidecar.opentelemetry.io/inject: \"true\"` annotation to the application Deployment's pod template so the Operator injects the Collector container into each pod. Prerequisites include the Alauda Container Platform Application Observability Operator, Alauda Container Platform Distributed Tracing, and `cluster-admin` kubectl access.",
       "generation_method": "ai_agent_reading",
       "updated_at": "2026-05-16T09:38:59Z"
     },
