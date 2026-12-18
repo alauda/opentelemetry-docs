@@ -1,13 +1,13 @@
 # 配置 TLS 安全策略（最低版本与密码套件）
 
 > 状态：草稿（暂放 `.helper/`，未进正式文档目录）。
-> 适用版本：Alauda Build of OpenTelemetry v2（Operator ≥ 0.147.0-r0）。
+> 适用版本：Alauda Container Platform Application Observability（Operator ≥ 0.147.0-r0）。
 > 能力对标：Red Hat build of OpenTelemetry 3.10 "Cluster TLS profile adherence"（TRACING-5846）。
 > 背景分析见 `my-foam/area/observe/otel-v2/cluster-tls-profile-adherence-ACP支持分析.md`。
 
 ## 概述
 
-出于安全合规要求（例如禁用 TLS 1.2 以下协议、限制弱密码套件），管理员可以通过环境变量为 Alauda Build of OpenTelemetry v2 配置统一的 TLS 安全策略。策略生效范围分为两层：
+出于安全合规要求（例如禁用 TLS 1.2 以下协议、限制弱密码套件），管理员可以通过环境变量为 Alauda Container Platform Application Observability 配置统一的 TLS 安全策略。策略生效范围分为两层：
 
 1. **Operator 自身的 TLS 服务端**：Webhook 服务（端口 9443，Service `opentelemetry-operator-webhook-service:443`）与 Metrics 服务（端口 8443）；
 2. **操作数（Operand）配置**（可选）：Operator 在生成 OpenTelemetry Collector / Jaeger v2 实例配置时，为其中**已启用 TLS 的服务端组件**（如 `otlp` receiver 的 `tls` 块、`health_check` 等 extension）注入 `min_version` 与 `cipher_suites` 默认值。
@@ -40,7 +40,7 @@
 
 ## 前提条件
 
-- 已通过 OperatorHub 安装 Alauda Build of OpenTelemetry v2（Operator 位于 `opentelemetry-operator2` 命名空间，OLM 部署）；
+- 已通过 OperatorHub 安装 Alauda Container Platform Application Observability（Operator 位于 `opentelemetry-operator2` 命名空间，OLM 部署）；
 - 具备目标集群的 `cluster-admin` 权限（`kubectl` 已指向业务集群）。
 
 ## 操作步骤
