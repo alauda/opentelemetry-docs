@@ -1,5 +1,10 @@
 ---
 weight: 10
+i18n:
+  additionalPrompts: |
+    In Chinese, keep the full product name "Alauda Container Platform Application Observability" in English, including in headings, links, and tables.
+    In Chinese, keep "agent" and "agents" as "Agent" (for example, Java Agent). Use this term for the instrumentation software, never 智能体.
+    For the Chinese web console, keep Administrator and OperatorHub in English and translate Marketplace as 应用市场管理.
 ---
 
 # Upgrading Alauda Container Platform Application Observability
@@ -43,7 +48,7 @@ export OTEL_INSTANCE_NAME="otel"
     ["clusterrolebindings","clusterroles"]
     ```
 
-    If `roles` and `rolebindings` are missing, add them. The upgraded Operator lists them when it deletes a Collector, and without these permissions the deletion never completes and the Operator stops reconciling every other Collector:
+    If `roles` and `rolebindings` are missing, add them. When deleting a Collector, the upgraded Operator must list `Role` and `RoleBinding` resources. Without permission to list both resource types, deletion never completes and the Operator stops reconciling all other Collectors.
 
     ```bash {name=upgrade-otel:patch-operator-rbac}
     kubectl patch clusterrole generate-processors-rbac --type=json -p='[{"op": "add", "path": "/rules/-", "value": {"apiGroups": ["rbac.authorization.k8s.io"], "resources": ["rolebindings", "roles"], "verbs": ["create", "delete", "get", "list", "patch", "update", "watch"]}}]'

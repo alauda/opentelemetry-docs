@@ -1,5 +1,9 @@
 ---
 weight: 10000
+i18n:
+  additionalPrompts: |
+    In Chinese, keep the full product name "Alauda Container Platform Application Observability" in English, including in headings, links, and tables.
+    In Chinese, keep "agent" and "agents" as "Agent" (for example, Java Agent). Use this term for the instrumentation software, never 智能体.
 ---
 
 # Alauda Container Platform Application Observability 2.2.0
@@ -104,7 +108,7 @@ spec:
 
 ### The Jaeger and Zipkin receivers emit the current semantic conventions \{#jaeger-zipkin-semconv}
 
-The Jaeger receiver and the Zipkin receiver now translate incoming spans to the current semantic convention names. Trace searches, sampling policies, and span metric dimensions that use the previous names no longer match:
+The Jaeger receiver and the Zipkin receiver now rename attributes on incoming spans to match the current semantic conventions. Trace searches, sampling policies, and span metric dimensions that use the previous names no longer match:
 
 | Receiver | Previous attribute | Current attribute |
 | :------- | :----------------- | :---------------- |
@@ -126,7 +130,7 @@ The network attributes of the Zipkin receiver can no longer be switched back. Th
 
 ### Auto-instrumentation agent versions \{#agent-versions}
 
-The Operator does not include pre-built instrumentation images, so the agent version is always the image that you set in the `Instrumentation` resource. When you upgrade an agent, note the following upstream boundaries:
+The Operator does not include pre-built instrumentation images. The image you specify in the `Instrumentation` resource determines the version of the auto-instrumentation agent. When you upgrade an agent, note the following upstream boundaries:
 
 - .NET agent 1.20.0 and later no longer support .NET 8 and .NET 9.
 - Node.js agent 0.79.0 and later change the HTTP, network, and database semantic conventions. The Operator does not upgrade a Node.js agent across this version automatically.

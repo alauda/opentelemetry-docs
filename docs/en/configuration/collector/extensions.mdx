@@ -68,6 +68,6 @@ The Headers Setter Extension sets request headers on outgoing requests of export
 
 ## Kubernetes Leader Elector Extension \{#kubernetes-leader-elector-extension}
 
-The Kubernetes Leader Elector Extension uses a Kubernetes lease to elect a leader among Collector replicas, so that receivers which support it run on only one replica at a time. Its type name is `k8s_leader_elector`.
+The Kubernetes Leader Elector Extension uses a Kubernetes `Lease` to elect one Collector Pod as the leader. Receivers configured to use this extension run only on the elected Pod. The extension type name is `k8s_leader_elector`.
 
 **Reference**: [Kubernetes Leader Elector Extension Documentation](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.165.0/extension/k8sleaderelector/README.md)

@@ -52,7 +52,7 @@ spec:
 ```
 
 <Callouts>
-  1. `prometheus=kube-prometheus` is required in ACP prometheus.
+  1. ACP Prometheus requires the `prometheus=kube-prometheus` label. Add it to `metadata.labels` on the `OpenTelemetryCollector` resource.
   2. Enables the Operator to automatically create `ServiceMonitor` or `PodMonitor` resources that target the Collector's metrics endpoints, including both internal telemetry and Prometheus exporter ports.
 </Callouts>
 
@@ -102,7 +102,7 @@ spec:
 ```
 
 <Callouts>
-  1. `prometheus=kube-prometheus` is required in ACP prometheus.
+  1. ACP Prometheus requires the `prometheus=kube-prometheus` label. Add it to `metadata.labels` on the `PodMonitor` resource.
   2. Must match the name of your OpenTelemetry Collector CR, following the pattern `<cr_name>-collector`.
   3. The port exposing the Collector's internal operational metrics. This port is always named `metrics`.
   4. The port exposing metrics from the Prometheus exporter configured in the Collector pipeline.
