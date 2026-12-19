@@ -1,14 +1,18 @@
 ---
 weight: 80
+i18n:
+  additionalPrompts: |
+    In Chinese, keep "agent" and "agents" as "Agent" (for example, Java Agent). Use this term for the instrumentation software, never 智能体.
+    In Chinese, translate "application" and "applications" as 应用, never 原生应用.
 ---
 
 # Java Auto-instrumentation
 
-The Java auto-instrumentation provides comprehensive telemetry collection for Java applications using the OpenTelemetry Java agent. This instrumentation automatically captures traces, metrics, and logs from Java applications and popular frameworks without requiring code modifications.
+The OpenTelemetry Java agent automatically collects traces, metrics, and logs from Java workloads and common frameworks without requiring code changes.
 
 ## How Java Auto-instrumentation Works
 
-The Operator injects the OpenTelemetry Java agent into Java application containers as a Java agent JAR file. The agent uses bytecode instrumentation to automatically instrument Java classes at runtime, capturing telemetry data from:
+The Operator injects the OpenTelemetry Java agent JAR into each target container. The agent instruments Java bytecode at runtime to collect telemetry from the following sources.
 
 - HTTP servers and clients (Servlet, Spring MVC, JAX-RS, etc.)
 - Database clients (JDBC, Hibernate, etc.)
@@ -19,7 +23,7 @@ The Operator injects the OpenTelemetry Java agent into Java application containe
 
 ## Enabling Java Instrumentation
 
-To enable auto-instrumentation for Java applications, annotate your pod or namespace:
+To enable auto-instrumentation for Java workloads, annotate your pod or namespace:
 
 ```yaml
 apiVersion: v1

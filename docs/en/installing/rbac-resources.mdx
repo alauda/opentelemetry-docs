@@ -1,5 +1,8 @@
 ---
 weight: 30
+i18n:
+  additionalPrompts: |
+    In Chinese, keep the full product name "Alauda Container Platform Application Observability" in English, including in headings, links, and tables.
 ---
 
 # Creating the Required RBAC Resources Automatically
@@ -33,7 +36,7 @@ If creating a Collector fails with a permissions error even though the Operator 
 ### Procedure \{#procedure}
 
 :::warning
-Grant the Operator all four resource types in the following `ClusterRole`. If the Operator can manage `clusterroles` and `clusterrolebindings` but not `roles` and `rolebindings`, deleting a Collector for which it created RBAC resources never completes, and the Operator stops reconciling all other Collectors.
+Use the following `ClusterRole` to grant the Operator permission to manage all four RBAC resource types. If the Operator can manage `clusterroles` and `clusterrolebindings` but not `roles` and `rolebindings`, deleting a Collector for which it created RBAC resources never completes, and the Operator stops reconciling all other Collectors.
 :::
 
 1. Create the `ClusterRole`:
