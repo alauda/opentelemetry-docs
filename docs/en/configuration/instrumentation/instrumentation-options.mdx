@@ -3,6 +3,9 @@ weight: 20
 i18n:
   additionalPrompts: |
     In Chinese, translate "instrumentation" as 插桩, "auto-instrumentation" as 自动插桩, and "instrumented" as 已插桩的. Keep the Kubernetes resource kind Instrumentation in English.
+    Copy every occurrence of "Alauda Container Platform Application Observability" verbatim as a single proper noun in Chinese, even inside bold text, headings, tables and search instructions. Never substitute 原生应用 or 应用可观测性 inside this name.
+    For Chinese use 应用日志 for application logs, 应用容器 for application containers and 应用 for a generic application. No ACP native application resource is involved.
+    For Chinese use 自动插桩 for automatic instrumentation, 插桩库 for instrumentation libraries and 已插桩的工作负载 for instrumented workloads. Avoid 自动检测, 仪表化, 植入 and 埋点. Preserve the resource kind Instrumentation.
 ---
 
 # Instrumentation Options
