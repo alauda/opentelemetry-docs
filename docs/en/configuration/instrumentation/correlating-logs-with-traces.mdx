@@ -1,15 +1,19 @@
 ---
 weight: 105
+i18n:
+  additionalPrompts: |
+    In Chinese, keep "agent" and "agents" as "Agent" (for example, Java Agent). Use this term for the instrumentation software, never 智能体.
+    In Chinese, translate "application" and "applications" as 应用, never 原生应用.
 ---
 
 # Correlating Application Logs with Traces
 
-When the OpenTelemetry Java agent instruments your application, it can automatically add the active trace context — `trace_id`, `span_id`, and `trace_flags` — to your application's logging context (MDC). By printing these values in your log output, you can pivot directly from a log line to its corresponding trace, and from a trace back to the logs that a request produced.
+The OpenTelemetry Java agent can automatically add the active trace context — `trace_id`, `span_id`, and `trace_flags` — to the logging context (MDC) of a Java workload. By printing these values in your log output, you can pivot directly from a log line to its corresponding trace, and from a trace back to the logs that a request produced.
 
-This page explains how to surface the trace context in logs for **Java** applications.
+This page explains how to surface the trace context in logs from **Java** workloads.
 
 :::warning
-**Prerequisite:** this guide assumes your application is **already instrumented by the OpenTelemetry Java agent 2.x**, injected through the `Instrumentation` custom resource and the `instrumentation.opentelemetry.io/inject-java` annotation. The MDC keys described below are populated by the agent at runtime — if the agent is not injected, these keys will be empty no matter how you configure the log pattern. See [Java Auto-instrumentation](./java-instrumentation.mdx) to enable injection first.
+**Prerequisite:** this guide assumes your Java workload is **already instrumented by the OpenTelemetry Java agent 2.x**, injected through the `Instrumentation` custom resource and the `instrumentation.opentelemetry.io/inject-java` annotation. The MDC keys described below are populated by the agent at runtime — if the agent is not injected, these keys will be empty no matter how you configure the log pattern. See [Java Auto-instrumentation](./java-instrumentation.mdx) to enable injection first.
 :::
 
 ## How it works

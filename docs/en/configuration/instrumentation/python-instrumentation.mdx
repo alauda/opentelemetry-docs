@@ -4,13 +4,13 @@ weight: 100
 
 # Python Auto-instrumentation
 
-The Python auto-instrumentation provides automatic telemetry collection for Python applications, including popular frameworks like Django, Flask, FastAPI, and many others. This instrumentation captures traces, metrics, and logs from Python applications without requiring code modifications.
+Python auto-instrumentation collects traces, metrics, and logs from Python workloads without requiring code changes. Supported frameworks include Django, Flask, and FastAPI.
 
-The Operator injects the OpenTelemetry Python automatic instrumentation into Python application containers, configuring it to instrument common libraries and frameworks automatically. This enables comprehensive observability for Python workloads running in Kubernetes.
+The Operator injects OpenTelemetry auto-instrumentation into containers running Python. It configures the Python runtime to instrument common libraries and frameworks automatically.
 
 ## Enabling Python Instrumentation
 
-To enable auto-instrumentation for Python applications, annotate your pod or namespace:
+To enable auto-instrumentation for Python workloads, annotate your pod or namespace:
 
 ```yaml
 apiVersion: v1
