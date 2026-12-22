@@ -99,7 +99,7 @@ You can configure environment variables on the `Instrumentation` CR. However, af
 
 ## Annotation-based Injection
 
-To enable auto-instrumentation for your application, add the appropriate annotation to your pod or namespace:
+Add a language-specific annotation to your pod or namespace so the Operator can inject OpenTelemetry components to collect telemetry without code changes. This example enables injection for Java.
 
 ```yaml
 apiVersion: v1
@@ -130,7 +130,7 @@ The annotation format is `instrumentation.opentelemetry.io/inject-<language>`, w
 You can use the `instrumentation.opentelemetry.io/inject-sdk` annotation to instruct the OpenTelemetry Operator to inject SDK environment variables into your pod.
 
 :::tip
-The `inject-sdk` annotation is useful when you want to inject SDK environment variables without enabling language-specific auto-instrumentation. This is particularly helpful for applications that already include OpenTelemetry SDK dependencies but need centralized configuration management.
+If your application already includes the OpenTelemetry SDK, use `inject-sdk` to manage its configuration centrally. This annotation injects only SDK environment variables and leaves out the language-specific libraries.
 :::
 
 ### Supported Values for Injection Annotations \{#supported-values-for-injection-annotations}
@@ -142,9 +142,9 @@ The `inject-sdk` annotation is useful when you want to inject SDK environment va
 | `"<instrumentation_name>"` | Specifies the name of the `Instrumentation` resource to inject from the current namespace |
 | `"<namespace>/<instrumentation_name>"` | Specifies the name of the `Instrumentation` resource to inject from another namespace |
 
-## Namespace-level Instrumentation
+## Namespace-level Injection \{#namespace-level-instrumentation}
 
-You can apply instrumentation to all pods in a namespace by annotating the namespace itself:
+Annotate the namespace to enable injection for all pods in it. This example enables Java injection in the `production` namespace.
 
 ```yaml
 apiVersion: v1
@@ -156,12 +156,12 @@ metadata:
 ```
 
 :::tip
-Namespace-level annotations provide a convenient way to enable instrumentation for all applications in an environment without modifying individual pod specifications.
+With a namespace annotation, you can enable injection for all applications in an environment without editing individual pod specifications.
 :::
 
 ## Resource Configuration
 
-You can specify resource requests and limits for the instrumentation init container:
+Set resource requests and limits for the init container that copies the OpenTelemetry library into the shared volume.
 
 ```yaml
 spec:
@@ -176,7 +176,7 @@ spec:
 
 ## Security Context Configuration \{#security-context-configuration}
 
-By default, the auto-instrumentation init containers inherit the security context of the first application container being instrumented, and the Go sidecar keeps the settings that eBPF requires (`privileged: true` and `runAsUser: 0`). In clusters that enforce restricted Pod Security Admission, inheriting a context is not always sufficient — you may need to declare capabilities explicitly.
+By default, the init containers that the Operator injects inherit the security context of the first application container selected for injection. The Go sidecar keeps the settings that eBPF requires (`privileged: true` and `runAsUser: 0`). In clusters that enforce restricted Pod Security Admission, you may also need to declare capabilities explicitly.
 
 Use `spec.initContainerSecurityContext` to set the security context of the init containers injected for Java, Node.js, Python, .NET, Apache HTTP Server, and Nginx:
 
@@ -194,10 +194,10 @@ spec:
 ```
 
 <Callouts>
-1. Applies to every language init container. When unset, each init container inherits the security context of the application container it instruments.
+1. This setting applies to all language-specific init containers. If you omit it, each init container inherits the security context of its target application container.
 </Callouts>
 
-Use `spec.go.securityContext` to override the defaults of the Go instrumentation sidecar:
+Use `spec.go.securityContext` to override the default security context of the Go sidecar.
 
 ```yaml
 spec:
@@ -208,16 +208,16 @@ spec:
 ```
 
 <Callouts>
-1. Overrides the Go sidecar defaults. The Go auto-instrumentation relies on eBPF, so removing the elevated privileges shown here generally prevents it from attaching to the application process.
+1. The Go sidecar uses eBPF to collect telemetry. Removing the elevated privileges shown here generally prevents the sidecar from attaching to the application process.
 </Callouts>
 
 :::warning
-Only override `spec.go.securityContext` if you know the resulting context still satisfies the eBPF requirements of the Go instrumentation. Leaving the field unset keeps the defaults that the Go sidecar needs to attach to the application process.
+Only override `spec.go.securityContext` if the new settings meet the Go sidecar's eBPF requirements. Leaving the field unset keeps the defaults that the Go sidecar needs to attach to the application process.
 :::
 
 ## Environment Variable Injection
 
-The Instrumentation CR allows you to inject additional environment variables into instrumented containers:
+Use `spec.env` in the `Instrumentation` CR to define additional environment variables for the target containers.
 
 ```yaml
 spec:
@@ -230,11 +230,11 @@ spec:
       value: otlp
 ```
 
-These environment variables are automatically added to the application container when instrumentation is injected.
+The Operator adds these variables to the application container when it injects the OpenTelemetry components.
 
-## Selective Instrumentation
+## Selecting Containers for Injection \{#selective-instrumentation}
 
-You can control which containers in a multi-container pod receive instrumentation by using container-specific annotations:
+In a multi-container pod, use the `container-names` annotation to select which containers receive the OpenTelemetry libraries.
 
 ```yaml
 metadata:
@@ -243,15 +243,15 @@ metadata:
     instrumentation.opentelemetry.io/container-names: "app,sidecar"
 ```
 
-This annotation ensures that only the specified containers are instrumented, leaving other containers unmodified.
+In this example, the Operator injects the `Java Agent` into `app` and `sidecar` and leaves all other containers unchanged.
 
 :::note
-If the `container-names` annotation is not specified, instrumentation is applied to the first container in the pod by default.
+If you omit `container-names`, the Operator injects the library into the first container in the pod by default.
 :::
 
-## Instrumentation Reference
+## Referencing an `Instrumentation` Resource \{#instrumentation-reference}
 
-To reference a specific Instrumentation CR, you can use the full reference format in the annotation:
+To select a specific `Instrumentation` CR, set the annotation value to `<namespace>/<instrumentation-name>`.
 
 ```yaml
 metadata:
@@ -259,4 +259,4 @@ metadata:
     instrumentation.opentelemetry.io/inject-java: "namespace/instrumentation-name"
 ```
 
-This allows you to use different instrumentation configurations for different applications within the same namespace.
+Applications in the same namespace can reference different `Instrumentation` resources.

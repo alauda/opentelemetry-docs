@@ -10,17 +10,17 @@ i18n:
 
 # Correlating Application Logs with Traces
 
-The OpenTelemetry Java agent can automatically add the active trace context — `trace_id`, `span_id`, and `trace_flags` — to the logging context (MDC) of a Java workload. By printing these values in your log output, you can pivot directly from a log line to its corresponding trace, and from a trace back to the logs that a request produced.
+The OpenTelemetry `Java Agent` can automatically add the active trace context — `trace_id`, `span_id`, and `trace_flags` — to the logging context (MDC) of a Java workload. By printing these values in your log output, you can pivot directly from a log line to its corresponding trace, and from a trace back to the logs that a request produced.
 
 This page explains how to surface the trace context in logs from **Java** workloads.
 
 :::warning
-**Prerequisite:** this guide assumes your Java workload is **already instrumented by the OpenTelemetry Java agent 2.x**, injected through the `Instrumentation` custom resource and the `instrumentation.opentelemetry.io/inject-java` annotation. The MDC keys described below are populated by the agent at runtime — if the agent is not injected, these keys will be empty no matter how you configure the log pattern. See [Java Auto-instrumentation](./java-instrumentation.mdx) to enable injection first.
+**Prerequisite** — Use the `Instrumentation` custom resource and the `instrumentation.opentelemetry.io/inject-java` annotation to inject the OpenTelemetry `Java Agent` 2.x into your Java workload. Without this injection, the MDC keys described below remain empty regardless of the log pattern. See [Java Auto-instrumentation](./java-instrumentation.mdx) to enable injection first.
 :::
 
 ## How it works
 
-The Java agent ships logging instrumentations that copy the current span context into your logging library's MDC (Mapped Diagnostic Context). You do **not** parse HTTP headers or write any code to do this — the agent extracts the context from propagation headers and populates the MDC automatically. The injected keys are:
+The `Java Agent` extracts trace context from propagation headers. Its logging modules automatically copy the current span context into your logging library's MDC (Mapped Diagnostic Context). You do not need to parse HTTP headers or write code to populate the following keys.
 
 | Key | Description |
 | --- | --- |
@@ -28,7 +28,7 @@ The Java agent ships logging instrumentations that copy the current span context
 | `span_id` | The 16-character span ID of the active span. |
 | `trace_flags` | The W3C trace flags in hexadecimal (for example, `01` when the span is sampled). |
 
-These keys use **snake_case** and are the agent's built-in defaults. Injection is **enabled by default**, so the only thing you have to do is reference the keys in your log output pattern.
+The `Java Agent` injects these **snake_case** keys **by default**. Reference them in your log output pattern to include them in each log line.
 
 The instrumentation is matched to your logging library:
 
@@ -63,7 +63,7 @@ logging.pattern.level = trace_id=%mdc{trace_id} span_id=%mdc{span_id} trace_flag
 ```
 
 :::note
-This is the exact form documented in the upstream OpenTelemetry instrumentation README (see [References](#references)). Overriding `logging.pattern.level` is a Spring Boot convention; the snake_case keys are what the agent provides.
+Spring Boot uses `logging.pattern.level` to format the log level. The OpenTelemetry `Java Agent` supplies the snake_case MDC keys in this pattern. See [References](#references) for the upstream example.
 :::
 
 ### Logback
@@ -91,14 +91,15 @@ For Log4j 2, reference the keys with `%X{...}` in a `PatternLayout`:
 </Console>
 ```
 
-## OpenTelemetry agent keys vs. Spring Boot / Micrometer native correlation
+## MDC keys for OpenTelemetry and Micrometer Tracing in Spring Boot \{#opentelemetry-agent-keys-vs-spring-boot--micrometer-native-correlation}
 
 :::warning
-The snake_case keys (`trace_id`, `span_id`, `trace_flags`) apply when the **OpenTelemetry Java agent** is the source of the trace context — which is the assumption throughout this documentation.
+Choose the MDC keys that match the source of your trace context.
 
-Spring Boot 3 with **Micrometer Tracing** has its own, separate log-correlation feature that uses **camelCase** keys (`traceId`, `spanId`) through `logging.pattern.correlation`. That is a different mechanism from the agent.
+- The OpenTelemetry `Java Agent` supplies **snake_case** keys (`trace_id`, `span_id`, `trace_flags`). The examples on this page use these keys.
+- Spring Boot 3 with **Micrometer Tracing** uses **camelCase** keys (`traceId`, `spanId`) in `logging.pattern.correlation`.
 
-Use the keys that match your trace source. If you reference `%X{traceId}` while the agent (not Micrometer) supplies the context, the field prints empty — and likewise `%X{trace_id}` is empty when only Micrometer is active. Do not mix the two conventions.
+If only OpenTelemetry supplies the context, `%X{traceId}` prints an empty field. If only Micrometer supplies it, `%X{trace_id}` prints an empty field.
 :::
 
 ## Exporting logs through OTLP
@@ -116,11 +117,11 @@ The other OpenTelemetry languages also correlate logs with traces under zero-cod
 | .NET | [Log to trace correlation](https://opentelemetry.io/docs/zero-code/dotnet/#log-to-trace-correlation) | The .NET Automatic Instrumentation auto-populates `TraceId` / `SpanId` / `TraceState` on `ILogger` records, with no configuration required. |
 
 :::note
-Go is intentionally omitted: it has no runtime agent, and its eBPF-based auto-instrumentation does not inject trace context into application logs. Log-trace correlation in Go is done manually in code — for example, by reading the span context from `context.Context`, or via the [`otelslog`](https://pkg.go.dev/go.opentelemetry.io/contrib/bridges/otelslog) bridge — so there is no zero-code reference to link here.
+OpenTelemetry for Go uses eBPF for zero-code telemetry collection outside the application runtime. It does not inject trace context into application logs. To correlate logs with traces in Go, read the span context from `context.Context` in your code or use the [`otelslog`](https://pkg.go.dev/go.opentelemetry.io/contrib/bridges/otelslog) bridge.
 :::
 
 ## References \{#references}
 
 - **[Logger MDC auto-instrumentation](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/v2.34.0/docs/logger-mdc-instrumentation.md)** — the authoritative list of injected keys and supported logging libraries.
 - **[Logback MDC instrumentation README](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/v2.34.0/instrumentation/logback/logback-mdc-1.0/library/README.md)** — pattern examples and configuration options.
-- **[Java agent configuration](https://opentelemetry.io/docs/zero-code/java/agent/configuration/)** and **[suppressing specific instrumentation](https://opentelemetry.io/docs/zero-code/java/agent/disable/)** — how to toggle individual instrumentations.
+- **[`Java Agent` configuration](https://opentelemetry.io/docs/zero-code/java/agent/configuration/)** and **[suppressing specific instrumentation](https://opentelemetry.io/docs/zero-code/java/agent/disable/)** — how to toggle individual instrumentations.

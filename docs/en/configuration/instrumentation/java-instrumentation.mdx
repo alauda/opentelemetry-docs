@@ -10,11 +10,11 @@ i18n:
 
 # Java Auto-instrumentation
 
-The OpenTelemetry Java agent automatically collects traces, metrics, and logs from Java workloads and common frameworks without requiring code changes.
+The OpenTelemetry `Java Agent` automatically collects traces, metrics, and logs from Java workloads and common frameworks without requiring code changes.
 
 ## How Java Auto-instrumentation Works
 
-The Operator injects the OpenTelemetry Java agent JAR into each target container. The agent instruments Java bytecode at runtime to collect telemetry from the following sources.
+The Operator injects `javaagent.jar` into each target container. The `Java Agent` instruments Java bytecode at runtime to collect telemetry from the following sources.
 
 - HTTP servers and clients (Servlet, Spring MVC, JAX-RS, etc.)
 - Database clients (JDBC, Hibernate, etc.)
@@ -40,16 +40,16 @@ spec:
     image: myjavaapp:latest
 ```
 
-The Operator automatically injects the Java agent and configures the JVM to load it at startup by setting the `JAVA_TOOL_OPTIONS` environment variable with the `-javaagent` flag.
+The Operator injects the `Java Agent` and adds the `-javaagent` flag to `JAVA_TOOL_OPTIONS` so the JVM loads the JAR at startup.
 
-## Java Agent Environment Variables
+## `Java Agent` Environment Variables \{#java-agent-environment-variables}
 
-The following environment variables control Java agent behavior:
+Use these environment variables to configure the `Java Agent`.
 
 ### Instrumentation Control
 
-- `OTEL_JAVAAGENT_ENABLED` - Enable or disable the Java agent (default: `true`)
-- `OTEL_JAVAAGENT_DEBUG` - Enable debug logging for the agent (default: `false`)
+- `OTEL_JAVAAGENT_ENABLED` - Enable or disable the `Java Agent` (default: `true`)
+- `OTEL_JAVAAGENT_DEBUG` - Enable debug logging for the `Java Agent` (default: `false`)
 - `OTEL_INSTRUMENTATION_COMMON_DEFAULT_ENABLED` - Enable all instrumentations by default (default: `true`)
 
 ### Specific Instrumentation Control
@@ -77,16 +77,16 @@ spec:
 
 ### Extension Configuration
 
-Configure additional agent extensions:
+Use these variables to specify extensions and a configuration file for the `Java Agent`.
 
-- `OTEL_JAVAAGENT_EXTENSIONS` - Path to additional agent extensions
-- `OTEL_JAVAAGENT_CONFIGURATION_FILE` - Path to agent configuration file
+- `OTEL_JAVAAGENT_EXTENSIONS` - Path to additional extensions
+- `OTEL_JAVAAGENT_CONFIGURATION_FILE` - Path to the configuration file
 
 ## Advanced Configuration
 
-### Custom Agent Image
+### Custom `Java Agent` Image \{#custom-agent-image}
 
-You can specify a custom Java agent image:
+Set `spec.java.image` to the image that contains the OpenTelemetry `Java Agent` JAR.
 
 ```yaml
 spec:
@@ -96,7 +96,7 @@ spec:
 
 ### Volume Mounts
 
-The agent is mounted into the application container at `/otel-auto-instrumentation-java-<container-name>/`.
+The Operator mounts the shared volume containing `javaagent.jar` at `/otel-auto-instrumentation-java-<container-name>/` in the application container.
 
 ### Container-specific Injection
 
@@ -111,21 +111,19 @@ metadata:
 
 ## Supported Java Versions
 
-The OpenTelemetry Java agent supports:
-
-- Java 8 and later
+The OpenTelemetry `Java Agent` supports Java 8 and later.
 
 ## Troubleshooting
 
-### Verifying Agent Injection
+### Verifying `Java Agent` Injection \{#verifying-agent-injection}
 
-Check that the agent was injected successfully:
+Inspect the pod to verify that the Operator configured the JVM to load `javaagent.jar`.
 
 ```bash
 kubectl describe pod <pod-name>
 ```
 
-Look for the `-javaagent` argument in the container command.
+In the application container's `JAVA_TOOL_OPTIONS`, look for the `-javaagent` argument pointing to the mounted JAR.
 
 ### Enabling Debug Logging
 
@@ -143,7 +141,7 @@ spec:
 
 ### Common Issues
 
-**Agent not loading**: Verify that the init container completed successfully and the agent JAR is present in the shared volume.
+**If the JVM fails to load the JAR**, verify that the init container completed successfully and that the shared volume contains `javaagent.jar`.
 
 **Missing traces**: Check that the exporter endpoint is correct and accessible from the application pod.
 
@@ -204,7 +202,7 @@ spec:
 ```
 
 <Callouts>
-1. The Java auto-instrumentation image used by the Operator to inject the agent. The v2 Operator does not ship a Java agent image, so you must build or supply one yourself. See the warning in [Instrumentation Options](./instrumentation-options.mdx).
+1. The Operator uses this image to inject `javaagent.jar`. Operator v2 does not include a `Java Agent` image, so you must build or supply one. See the warning in [Instrumentation Options](./instrumentation-options.mdx).
 2. The logs exporter. Defaults to `otlp`; setting it to `none` disables log export.
 3. The OTLP exporter endpoint. Replace this URL with the address of your actual OpenTelemetry Collector.
 4. Enables Java auto-instrumentation injection for this pod. See [Supported Values for Injection Annotations](./instrumentation-options.mdx#supported-values-for-injection-annotations) for the accepted values.
@@ -212,7 +210,7 @@ spec:
 
 ## Correlating Application Logs with Traces
 
-Once the Java agent is injected, it can also add the active `trace_id` and `span_id` to your application logs, letting you pivot between a log line and its trace. For Spring Boot, Logback, and Log4j 2 examples, see [Correlating Application Logs with Traces](./correlating-logs-with-traces.mdx).
+The injected `Java Agent` can add the active span's `trace_id` and `span_id` to your application logs so you can find the trace for each log entry. For Spring Boot, Logback, and Log4j 2 examples, see [Correlating Application Logs with Traces](./correlating-logs-with-traces.mdx).
 
 ## Configuration Reference
 
