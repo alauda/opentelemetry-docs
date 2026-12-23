@@ -26,7 +26,7 @@ source "$FRAMEWORK_ROOT/framework/verify.sh"
 source "$DOC_REPO_ROOT/docs/en/installing/_otel-operator-common.sh"
 
 OTEL_OPERATOR=opentelemetry-operator2
-# 与 uninstalling-opentelemetry.mdx 的 delete-crds 块一致
+# 升级前按 API 组检查残留，实际删除由文档块按 OLM 标签筛选。
 OTEL_CRD_REGEX='opentelemetry\.io'
 OTEL_CR_RESOURCES=opentelemetrycollectors.opentelemetry.io,instrumentations.opentelemetry.io,opampbridges.opentelemetry.io,targetallocators.opentelemetry.io
 OTEL_COLLECTOR_NS=opentelemetry-collector
