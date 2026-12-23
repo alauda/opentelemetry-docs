@@ -140,12 +140,21 @@ The Alauda Container Platform Application Observability Operator can be uninstal
 
 ## Deleting OpenTelemetry custom resource definitions
 
-The deletion of OpenTelemetry custom resource definitions (CRDs) is an optional step.
+Deleting OpenTelemetry CRDs is optional. **Deleting a CRD also deletes all instances of that resource across the cluster.**
 
 **Procedure**
 
-1.  To delete the OpenTelemetry CRDs, execute the command below:
+1.  Delete the CRDs that Operator Lifecycle Manager (OLM) labeled for `opentelemetry-operator2`. If you installed the Operator in a different namespace, replace the name after the last dot in the label with that namespace. The command retries up to twice on failure.
 
     ```shell {name=uninstall-otel:delete-crds}
-    kubectl get crds -oname | grep opentelemetry.io | xargs kubectl delete
+    (
+      for attempt in 1 2 3; do
+        kubectl delete crd \
+          -l 'operators.coreos.com/opentelemetry-operator2.opentelemetry-operator2' \
+          --ignore-not-found=true --timeout=2m && exit 0
+        echo "Failed to delete OpenTelemetry CRDs (attempt $attempt/3)." >&2
+        if [ "$attempt" -lt 3 ]; then sleep 5; fi
+      done
+      exit 1
+    )
     ```
