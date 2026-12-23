@@ -144,17 +144,9 @@ Deleting OpenTelemetry CRDs is optional. **Deleting a CRD also deletes all insta
 
 **Procedure**
 
-1.  Delete the CRDs that Operator Lifecycle Manager (OLM) labeled for `opentelemetry-operator2`. If you installed the Operator in a different namespace, replace the name after the last dot in the label with that namespace. The command retries up to twice on failure.
+1.  Delete the CRDs that Operator Lifecycle Manager (OLM) labeled for `opentelemetry-operator2`. If you installed the Operator in a different namespace, replace the name after the last dot in the label with that namespace.
 
     ```shell {name=uninstall-otel:delete-crds}
-    (
-      for attempt in 1 2 3; do
-        kubectl delete crd \
-          -l 'operators.coreos.com/opentelemetry-operator2.opentelemetry-operator2' \
-          --ignore-not-found=true --timeout=2m && exit 0
-        echo "Failed to delete OpenTelemetry CRDs (attempt $attempt/3)." >&2
-        if [ "$attempt" -lt 3 ]; then sleep 5; fi
-      done
-      exit 1
-    )
+    kubectl delete crd -l 'operators.coreos.com/opentelemetry-operator2.opentelemetry-operator2' \
+      --ignore-not-found=true --timeout=2m
     ```
