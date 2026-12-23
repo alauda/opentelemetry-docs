@@ -115,7 +115,7 @@ test_uninstalling_opentelemetry() {
 
         # 步骤 4: 删除 OpenTelemetry CRDs
         log_info "步骤 4: 删除 OpenTelemetry CRDs"
-        runme run uninstall-otel:delete-crds || {
+        retry_command "runme run uninstall-otel:delete-crds" 3 5 || {
             log_error "删除 OpenTelemetry CRDs 失败"
             return 1
         }
