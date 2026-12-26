@@ -266,9 +266,12 @@ test_clickhouse_exporter() {
 otel_metrics_gauge	${CK_COUNT}
 otel_traces	$((CK_COUNT * 2))	${CK_COUNT}"
     for _ in $(seq 1 18); do
-        actual=$(_ck_sql "SELECT 'otel_logs', count() FROM ${db}.otel_logs WHERE ServiceName = '${CK_SERVICE}'
-UNION ALL SELECT 'otel_metrics_gauge', count() FROM ${db}.otel_metrics_gauge WHERE ServiceName = '${CK_SERVICE}'
-ORDER BY 1 FORMAT TSV" 2>&1)
+        # UNION ALL 的分支可并行返回，需在外层对合并结果排序。
+        actual=$(_ck_sql "SELECT * FROM (
+    SELECT 'otel_logs' AS signal, count() FROM ${db}.otel_logs WHERE ServiceName = '${CK_SERVICE}'
+    UNION ALL
+    SELECT 'otel_metrics_gauge' AS signal, count() FROM ${db}.otel_metrics_gauge WHERE ServiceName = '${CK_SERVICE}'
+) ORDER BY signal FORMAT TSV" 2>&1)
         actual="${actual}
 $(_ck_sql "SELECT 'otel_traces', count(), uniqExact(TraceId) FROM ${db}.otel_traces WHERE ServiceName = '${CK_SERVICE}' FORMAT TSV" 2>&1)"
         [ "$actual" = "$expected" ] && break
