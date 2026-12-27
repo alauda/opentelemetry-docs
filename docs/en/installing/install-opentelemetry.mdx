@@ -77,8 +77,8 @@ Verify that the Operator installation status is reported as `Succeeded` in the *
     **Example output**
 
     ```bash {name=install-otel:check-packagemanifest-versions-output}
-    CHANNEL  NAME                                    VERSION
-    stable   opentelemetry-operator2.v0.165.0-rc.2     0.165.0-rc.2
+    CHANNEL   NAME                                  VERSION
+    stable    opentelemetry-operator2.v0.165.0-r0   0.165.0-r0
     ```
 
     **Fields**:
@@ -86,6 +86,8 @@ Verify that the Operator installation status is reported as `Succeeded` in the *
     * **CHANNEL**: Operator channel name
     * **NAME**: CSV resource name
     * **VERSION**: Operator version
+
+    The examples use `-r0`. Copy the full **NAME** for the desired build in the `stable` channel into `spec.startingCSV` in step 4. The build suffix may differ in your cluster.
 
 2. Confirm catalogSource
 
@@ -126,7 +128,7 @@ Verify that the Operator installation status is reported as `Succeeded` in the *
       name: opentelemetry-operator2
       source: platform
       sourceNamespace: cpaas-system
-      startingCSV: opentelemetry-operator2.v0.165.0-rc.2
+      startingCSV: opentelemetry-operator2.v0.165.0-r0
     EOF
     ```
 
@@ -170,8 +172,8 @@ Verify that the Operator installation status is reported as `Succeeded` in the *
     **Example output**
 
     ```bash {name=install-otel:get-installplan-output}
-    NAME            CSV                                     APPROVAL   APPROVED
-    install-abc12   opentelemetry-operator2.v0.165.0-rc.2     Manual     false
+    NAME            CSV                                   APPROVAL   APPROVED
+    install-abc12   opentelemetry-operator2.v0.165.0-r0   Manual     false
     ```
 
     **Approve manually**
@@ -198,8 +200,8 @@ kubectl -n opentelemetry-operator2 get csv
 **Example output**
 
 ```bash {name=install-otel:check-csv-status-output}
-NAME                                    DISPLAY                                  VERSION      REPLACES   PHASE
-opentelemetry-operator2.v0.165.0-rc.2     Alauda Container Platform Application Observability         0.165.0-rc.2              Succeeded
+NAME                                  DISPLAY                                               VERSION      REPLACES   PHASE
+opentelemetry-operator2.v0.165.0-r0   Alauda Container Platform Application Observability   0.165.0-r0              Succeeded
 ```
 
 **Fields**
