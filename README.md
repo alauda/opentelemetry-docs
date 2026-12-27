@@ -38,9 +38,7 @@ $ yarn install
 | `-n`, `--dry-run` | 只列出将要发生的替换（含文件名与行号），不写入文件 |
 | `-h`, `--help`    | 显示帮助                                           |
 
-版本号格式为 `X.Y.Z`，可带后缀，例如 `0.165.0`、`0.157.0-r1`、`0.165.0-rc.2`。
-
-脚本按完整版本号做边界匹配，因此 Operator 版本与 Collector 版本可以独立更新，互不干扰：用 `0.165.0` 替换时不会命中 `0.165.0-rc.2`，用 `0.157.0` 替换时也不会命中 `0.157.0-r1`。
+仅在插件或组件的 `X.Y.Z` 变化时更新版本。CSV 和镜像标签示例统一使用 `X.Y.Z-r0`，上游链接和组件版本使用 `X.Y.Z`。脚本按完整版本匹配，两种形式分别替换。只变更构建号时无需修改文档。安装测试从插件包或集群目录读取完整 CSV。
 
 以下历史版本记录不会被替换：
 
@@ -49,31 +47,23 @@ $ yarn install
 
 #### 操作步骤
 
-1. 确认文档中现有的版本号和新版本号。以 v2.1 → v2.2 为例：Operator 安装包版本 `0.157.0-r1` → `0.165.0-rc.2`，Operator 版本 `0.157.0` → `0.165.0`，Collector 版本 `0.158.0` → `0.165.0`。
+1. 确认文档中现有的版本号和新版本号。以 v2.1 → v2.2 为例：Operator 安装包版本 `0.157.0-r0` → `0.165.0-r0`，Operator 版本 `0.157.0` → `0.165.0`，Collector 版本 `0.158.0` → `0.165.0`。
 2. 在仓库根目录先预览要改哪些地方：
 
    ```bash
-   ./hack/update-otel-version.sh --dry-run 0.157.0-r1 0.165.0-rc.2
+   ./hack/update-otel-version.sh --dry-run 0.157.0-r0 0.165.0-r0
    ```
 
 3. 确认无误后依次执行替换。带后缀的版本先替换：
 
    ```bash
    # Operator 安装包版本（CSV 名称、startingCSV 等）
-   ./hack/update-otel-version.sh 0.157.0-r1 0.165.0-rc.2
+   ./hack/update-otel-version.sh 0.157.0-r0 0.165.0-r0
    # Operator 版本
    ./hack/update-otel-version.sh 0.157.0 0.165.0
-   # Collector 版本
+   # Collector 镜像示例与组件版本
+   ./hack/update-otel-version.sh 0.158.0-r0 0.165.0-r0
    ./hack/update-otel-version.sh 0.158.0 0.165.0
-   ```
-
-   正式版发布后，把 rc 版本换成正式版本。Collector 镜像的 rc 编号与 Operator 不同，需要单独替换：
-
-   ```bash
-   # Operator
-   ./hack/update-otel-version.sh 0.165.0-rc.2 <Operator 正式版本>
-   # Collector 镜像（升级文档示例输出）
-   ./hack/update-otel-version.sh 0.165.0-rc.1 <Collector 正式版本>
    ```
 
    脚本会自动查找 `./docs/en/` 下所有包含旧版本号的 `.mdx` 文件，并将其中的旧版本号全部替换为新版本号；运行结束后会输出被修改的文件列表。
@@ -83,7 +73,7 @@ $ yarn install
    - `apis/kubernetes_apis/opentelemetry-operator.mdx`：Operator 版本 tag（如 `blob/v0.165.0/`）。
    - `configuration/collector/*.mdx`：Collector 版本 tag，`opentelemetry-collector` 与 `opentelemetry-collector-contrib` 同号。组件版本以 `alauda-opentelemetry-collector` 仓库的 `manifest.yaml` 为准；个别组件是 `v1.x` 模块版本（如 `k8sattributesprocessor v1.4.0`），与同批发布的 `v0.x` tag 是同一提交，仍用 `v0.x` tag。
 
-   Operator 与 Collector 旧版本号相同（如都是 `0.165.0`）而新版本号不同时，先执行的 Operator 替换会把 Collector 链接一起改掉，需手工改回 Collector 版本。
+   Operator 与 Collector 旧版本号相同（如都是 `0.165.0`）而新版本号不同时，先执行的 Operator 替换会把 Collector 链接一起改掉，需手工改回 Collector 版本。镜像标签示例也要单独核对。
 
 4. 使用 `git diff` 检查改动是否符合预期：
 

@@ -2,7 +2,7 @@
 #
 # 批量更新 ./docs/en/ 下所有 .mdx 文档中出现的版本号。
 #
-# 同时适用于 Operator 版本（形如 0.156.0-rc.2、0.147.0-r0）与
+# 同时适用于 Operator 版本（形如 0.156.0-r0、0.147.0-r0）与
 # Collector 版本（形如 0.158.0）。
 #
 # 历史版本记录不替换：
@@ -20,7 +20,7 @@
 #
 # 示例：
 #   # 更新 Operator 版本
-#   ./hack/update-otel-version.sh 0.157.0-r1 0.165.0-rc.2
+#   ./hack/update-otel-version.sh 0.157.0-r0 0.165.0-r0
 #   # 更新 Collector 版本
 #   ./hack/update-otel-version.sh 0.158.0 0.165.0
 #   # 先预览再执行
@@ -36,13 +36,13 @@ usage() {
   -n, --dry-run   只列出将要发生的替换，不写入文件
   -h, --help      显示本帮助
 
-版本号格式：X.Y.Z，可带后缀，例如 0.165.0、0.157.0-r1、0.165.0-rc.2。
+版本号格式：组件版本用 X.Y.Z，CSV 和镜像示例用 X.Y.Z-r0。
 
 兼容矩阵、升级路径的表格行和各版本发布说明是历史记录，不会被替换。
 
 示例：
   # 更新 Operator 版本
-  update-otel-version.sh 0.157.0-r1 0.165.0-rc.2
+  update-otel-version.sh 0.157.0-r0 0.165.0-r0
   # 更新 Collector 版本
   update-otel-version.sh 0.158.0 0.165.0
 EOF
@@ -68,15 +68,19 @@ fi
 OLD_VERSION="${POSITIONAL[0]}"
 NEW_VERSION="${POSITIONAL[1]}"
 
-# 允许裸 X.Y.Z（Collector 版本）以及带后缀的形式（如 -r0、-rc.2）。
-VERSION_RE='^[0-9]+\.[0-9]+\.[0-9]+([.+-][0-9A-Za-z.+-]+)?$'
-if ! [[ "$OLD_VERSION" =~ $VERSION_RE ]]; then
-  echo "错误：旧版本 '${OLD_VERSION}' 不符合 X.Y.Z[-后缀] 格式" >&2
+# 组件版本保持裸版本号，带构建号的示例统一为 -r0。
+VERSION_RE='^[0-9]+\.[0-9]+\.[0-9]+(-(rc\.|r)[0-9]+)?$'
+if ! [[ "$OLD_VERSION" =~ $VERSION_RE && "$NEW_VERSION" =~ $VERSION_RE ]]; then
+  echo "请使用 X.Y.Z、X.Y.Z-rc.N 或 X.Y.Z-rN" >&2
   exit 1
 fi
-if ! [[ "$NEW_VERSION" =~ $VERSION_RE ]]; then
-  echo "错误：新版本 '${NEW_VERSION}' 不符合 X.Y.Z[-后缀] 格式" >&2
-  exit 1
+if [[ "$OLD_VERSION" == *-* || "$NEW_VERSION" == *-* ]]; then
+  if [[ "$OLD_VERSION" != *-* || "$NEW_VERSION" != *-* ]]; then
+    echo "请分别更新组件版本和带构建号的示例。" >&2
+    exit 1
+  fi
+  OLD_VERSION="${OLD_VERSION%%-*}-r0"
+  NEW_VERSION="${NEW_VERSION%%-*}-r0"
 fi
 
 if [[ "$OLD_VERSION" == "$NEW_VERSION" ]]; then
@@ -100,7 +104,7 @@ NEW_ESCAPED="$(printf '%s' "$NEW_VERSION" | sed -e 's/[&\\]/\\&/g')"
 
 # 边界约束，避免把短版本号误当成长版本号的前缀：
 #   - 左侧不能紧跟数字或点，否则 10.147.0 会被误匹配；字母不排除，
-#     因为 CSV 名称形如 opentelemetry-operator2.v0.156.0-rc.2。
+#     因为 CSV 名称形如 opentelemetry-operator2.v0.156.0-r0。
 #   - 右侧不能紧跟版本号可能包含的字符，否则用 0.147.0 会命中 0.147.0-r0。
 LEFT='(^|[^0-9.])'
 RIGHT='([^0-9A-Za-z_.+-])'

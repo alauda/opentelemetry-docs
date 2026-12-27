@@ -116,7 +116,7 @@ Choose one of the following methods:
       --type=json -p='[{"op": "replace", "path": "/spec/approved", "value": true}]'
     ```
 
-3. Wait until the new `ClusterServiceVersion` reaches the `Succeeded` phase:
+3. Find the full CSV name returned for your channel in step 1 and wait until its phase is `Succeeded`. The examples use `-r0`. The Operator and Collector can have different build suffixes.
 
     ```bash {name=upgrade-otel:verify-operator-csv}
     kubectl -nopentelemetry-operator2 get csv
@@ -125,8 +125,8 @@ Choose one of the following methods:
     **Example output**
 
     ```text {name=upgrade-otel:verify-operator-csv-output}
-    NAME                                    DISPLAY                                               VERSION        REPLACES                                PHASE
-    opentelemetry-operator2.v0.165.0-rc.2   Alauda Container Platform Application Observability   0.165.0-rc.2   opentelemetry-operator2.v0.157.0-r1     Succeeded
+    NAME                                  DISPLAY                                               VERSION      REPLACES                              PHASE
+    opentelemetry-operator2.v0.165.0-r0   Alauda Container Platform Application Observability   0.165.0-r0   opentelemetry-operator2.v0.157.0-r0   Succeeded
     ```
 
 **Verification**
@@ -142,7 +142,7 @@ kubectl -n${OTEL_NS} get opentelemetrycollector ${OTEL_INSTANCE_NAME} \
 
 ```text {name=upgrade-otel:verify-collector-version-output}
 NAME   VERSION   READY   IMAGE
-otel   0.165.0   1/1     <registry>/opentelemetry/opentelemetry-collector:0.165.0-rc.1
+otel   0.165.0   1/1     <registry>/opentelemetry/opentelemetry-collector:0.165.0-r0
 ```
 
 `VERSION` reports the Operator version that manages the instance, and `IMAGE` reports the Collector image it now runs.

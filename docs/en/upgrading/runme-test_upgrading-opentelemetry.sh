@@ -166,8 +166,7 @@ test_upgrading_opentelemetry() {
     # ---- Upgrading the Operator（CLI）----
     log_info "步骤 5: 确认目标版本已在订阅的 channel 中"
     output=$(runme run upgrade-otel:check-operator-versions 2>&1)
-    if ! __cmp_lines "$output" "+ stable
-+ $OTEL_UPGRADE_TO_CSV"; then
+    if ! awk -v csv="$OTEL_UPGRADE_TO_CSV" '$1 == "stable" && $2 == csv { found=1 } END { exit !found }' <<<"$output"; then
         log_error "channel 中没有目标版本 $OTEL_UPGRADE_TO_CSV"
         log_error "实际输出: $output"
         return 1
@@ -181,8 +180,7 @@ test_upgrading_opentelemetry() {
 
     log_info "步骤 7: 验证 CSV 状态"
     output=$(runme run upgrade-otel:verify-operator-csv 2>&1)
-    if ! __cmp_lines "$output" "+ $OTEL_UPGRADE_TO_CSV
-+ Succeeded"; then
+    if ! awk -v csv="$OTEL_UPGRADE_TO_CSV" '$1 == csv && $NF == "Succeeded" { found=1 } END { exit !found }' <<<"$output"; then
         log_error "CSV 状态验证失败"
         log_error "实际输出: $output"
         return 1
@@ -190,7 +188,7 @@ test_upgrading_opentelemetry() {
     log_success "Operator 已升级到 $OTEL_UPGRADE_TO_CSV"
 
     # ---- Verification ----
-    # status.version 是管理该实例的 Operator 版本，如 opentelemetry-operator2.v0.165.0-rc.2 → 0.165.0
+    # status.version 是管理该实例的 Operator 版本，如 opentelemetry-operator2.v0.165.0-r0 → 0.165.0
     local version="${OTEL_UPGRADE_TO_CSV#"${OTEL_OPERATOR}".v}"
     version="${version%%-*}"
     log_info "步骤 8: 等待 Collector 由新 Operator 接管（status.version=${version}）"
