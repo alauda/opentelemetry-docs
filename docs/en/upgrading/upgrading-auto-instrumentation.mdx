@@ -66,12 +66,13 @@ The Operator records the image it would inject by default in the `instrumentatio
 
 ## Restarting the Instrumented Workloads \{#restarting-the-instrumented-workloads}
 
-1. List the workloads that the updated `Instrumentation` resource applies to:
+1. List Deployments that explicitly select this `Instrumentation` resource in its namespace. Check the list before restarting. The example assumes that this is the only `Instrumentation` resource in the namespace, so it includes Pods annotated with `"true"`. If there are multiple resources, verify which one the Pods use before including them.
 
     ```bash {name=upgrade-instr:list-workloads}
-    kubectl -n ${INSTR_NS} get deployment -o json | jq -r '
+    kubectl -n ${INSTR_NS} get deployment -o json | jq -r --arg name "${INSTR_NAME}" --arg ns "${INSTR_NS}" '
       .items[]
-      | select(.spec.template.metadata.annotations["instrumentation.opentelemetry.io/inject-java"])
+      | .spec.template.metadata.annotations["instrumentation.opentelemetry.io/inject-java"] as $ref
+      | select($ref == $name or $ref == ($ns + "/" + $name) or $ref == "true")
       | .metadata.name'
     ```
 
@@ -83,15 +84,16 @@ The Operator records the image it would inject by default in the `instrumentatio
     ```
 
     :::note
-    The injection annotation can also be set on the namespace, in which case every workload in that namespace is instrumented and the command above returns nothing. Adjust the selection to match how injection is enabled in your deployment, and cover `DaemonSet` and `StatefulSet` workloads the same way.
+    These commands check only Deployment Pod templates in `INSTR_NS`. Review namespace annotations, workloads in other namespaces that reference `INSTR_NS/INSTR_NAME`, DaemonSets and StatefulSets separately. Skip Pods that opt out with `"false"`. If you change the selection, make the same change in the restart command.
     :::
 
 2. Restart each workload and wait for it to become ready:
 
     ```bash {name=upgrade-instr:restart-workloads}
-    for DEPLOY in $(kubectl -n ${INSTR_NS} get deployment -o json | jq -r '
+    for DEPLOY in $(kubectl -n ${INSTR_NS} get deployment -o json | jq -r --arg name "${INSTR_NAME}" --arg ns "${INSTR_NS}" '
       .items[]
-      | select(.spec.template.metadata.annotations["instrumentation.opentelemetry.io/inject-java"])
+      | .spec.template.metadata.annotations["instrumentation.opentelemetry.io/inject-java"] as $ref
+      | select($ref == $name or $ref == ($ns + "/" + $name) or $ref == "true")
       | .metadata.name'); do
       kubectl -n ${INSTR_NS} rollout restart deployment/"${DEPLOY}"
       kubectl -n ${INSTR_NS} rollout status deployment/"${DEPLOY}" --timeout=300s
