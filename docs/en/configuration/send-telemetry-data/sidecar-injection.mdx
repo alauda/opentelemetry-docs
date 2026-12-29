@@ -21,6 +21,8 @@ The Operator does not create `Service`, `Ingress`, `NetworkPolicy`, or `Horizont
 
 1. Deploy the OpenTelemetry Collector as a sidecar by running the following command:
 
+   {/* Keep the yaml fence so the renderer recognizes callouts inside the kubectl heredoc. Bash highlighting treats the heredoc as a string. */}
+
    ```yaml
    kubectl apply -f - <<EOF
    apiVersion: opentelemetry.io/v1beta1

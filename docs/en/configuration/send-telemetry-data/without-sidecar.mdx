@@ -22,6 +22,8 @@ Instead of injecting a sidecar, you can deploy the OpenTelemetry Collector as a 
 
 1. Deploy the OpenTelemetry Collector instance with the `deployment` mode by running the following command:
 
+   {/* Keep the yaml fence so the renderer recognizes callouts inside the kubectl heredoc. Bash highlighting treats the heredoc as a string. */}
+
    ```yaml {name=no-sidecar:deploy-collector}
    kubectl apply -f - <<EOF
    apiVersion: opentelemetry.io/v1beta1
