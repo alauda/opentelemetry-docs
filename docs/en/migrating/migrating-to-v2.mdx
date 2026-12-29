@@ -1,5 +1,10 @@
 ---
 weight: 10
+i18n:
+  additionalPrompts: |
+    Keep "Alauda Container Platform Application Observability" in English throughout the Chinese translation, including headings, tables and link text.
+    In Chinese, use 自动插桩 for auto-instrumentation, 插桩 for instrumentation and 已插桩的工作负载 for instrumented workloads. Keep the Kubernetes resource kind Instrumentation in English.
+    Translate application pods as 应用 Pod. Keep Java Agent in English.
 ---
 
 # Migrating from Alauda Build of OpenTelemetry to Alauda Container Platform Application Observability
@@ -29,7 +34,7 @@ The two distributions are delivered through different OLM packages — `opentele
 
 ### Migration outage window \{#migration-outage-window}
 
-Telemetry collection is interrupted between the time the v1 `OpenTelemetryCollector` is deleted and the time the v2 `OpenTelemetryCollector` becomes ready. Application pods continue to run normally, but telemetry generated during the gap may be temporarily buffered and can be dropped if it cannot be exported in time. Plan the migration during a low-traffic window and notify telemetry consumers in advance.
+Telemetry collection is interrupted between the time the v1 `OpenTelemetryCollector` is deleted and the time the v2 `OpenTelemetryCollector` becomes ready. The Pods running your workloads continue to run normally, but telemetry generated during the gap may be temporarily buffered and can be dropped if it cannot be exported in time. Plan the migration during a low-traffic window and notify telemetry consumers in advance.
 
 ### Migration flow at a glance
 
@@ -231,7 +236,7 @@ Follow [Installing the Alauda Container Platform Application Observability Opera
       kubectl create namespace opentelemetry-operator2
     ```
 
-3. Create the `Subscription`. Replace `startingCSV` with the version returned in step 1.
+3. Create the `Subscription`. For the target version in the `stable` channel, copy the full CSV name from the second column of the output in step 1. Set `spec.startingCSV` to that name, for example `opentelemetry-operator2.v0.157.0-r1`. The third column contains only the version number.
 
     ```bash {name=migrate:create-v2-subscription}
     kubectl apply -f - <<EOF
@@ -306,7 +311,7 @@ When you rebuild the `OpenTelemetryCollector` manifests from your v1 backup, the
 
 - **Server-managed metadata**. Fields written by the API server (`metadata.creationTimestamp`, `metadata.resourceVersion`, `metadata.uid`, `metadata.generation`, `metadata.managedFields`, `metadata.finalizers`, the `kubectl.kubernetes.io/last-applied-configuration` annotation, and `status`) cannot be reused on create and must be stripped from the backup.
 
-- **Operator-managed RBAC and Prometheus scraping**. The v2 Operator automatically creates the `ServiceAccount` and `ClusterRoleBinding` resources required by the Collector. Drop the v1 `spec.serviceAccount` field from the backup so the Operator can provision a fresh ServiceAccount with the correct permissions; you generally do not have to recreate the v1 RBAC resources by hand. To have the Operator also create a `ServiceMonitor` for the internal Prometheus endpoint, set `spec.observability.metrics.enableMetrics: true` and add a discovery label (such as `prometheus: kube-prometheus`) to `metadata.labels` so that your Prometheus Operator instance picks the resource up. If a Collector component requires additional cluster-level RBAC (for example, the `k8s_attributes` processor or the `k8s_objects` receiver), follow [Creating the Required RBAC Resources Automatically](../installing/rbac-resources.mdx). Note that the v2 Operator also verifies that the user creating the `OpenTelemetryCollector` holds the permissions being generated, so perform the migration as a user with sufficient privileges.
+- **Operator-managed RBAC and Prometheus scraping**. The v2 Operator automatically creates the `ServiceAccount` and `ClusterRoleBinding` resources required by the Collector. Drop the v1 `spec.serviceAccount` field from the backup so the Operator can provision a fresh ServiceAccount with the correct permissions; you generally do not have to recreate the v1 RBAC resources by hand. To have the Operator create a `ServiceMonitor` for the internal Prometheus endpoint, set `spec.observability.metrics.enableMetrics: true` on the `OpenTelemetryCollector` resource. Add the discovery label (for example, `prometheus: kube-prometheus`) to `metadata.labels` on that same `OpenTelemetryCollector` resource so that Prometheus Operator discovers the generated `ServiceMonitor`. If a Collector component requires additional cluster-level RBAC (for example, the `k8s_attributes` processor or the `k8s_objects` receiver), follow [Creating the Required RBAC Resources Automatically](../installing/rbac-resources.mdx). Note that the v2 Operator also verifies that the user creating the `OpenTelemetryCollector` holds the permissions being generated, so perform the migration as a user with sufficient privileges.
 
 #### Migration procedure \{#collector-migration-procedure}
 
@@ -413,14 +418,14 @@ kubectl apply -f "$RESTORE_DIR/instrumentations.json"
 
 :::note
 - Set `JAVA_AUTO_INSTRUMENTATION_IMAGE` to the image you prepared in [Preparing the Java agent image](#preparing-the-java-agent-image). The command writes this value to `spec.java.image`. Without this field, no Java agent is injected and Java workloads will not be instrumented.
-- `autoinstrumentation-java` 2.x exports with `http/protobuf` by default, so the endpoint must use the Collector OTLP HTTP receiver, typically port `4318`. If you intentionally keep the gRPC receiver on port `4317`, add `OTEL_EXPORTER_OTLP_PROTOCOL=grpc` to the Java environment configuration.
+- `autoinstrumentation-java` 2.x exports with `http/protobuf` by default, so the endpoint must use the Collector OTLP HTTP receiver, typically port `4318`. If you keep gRPC, skip the port substitutions in the example above. Keep the endpoint on port `4317` and set `OTEL_EXPORTER_OTLP_PROTOCOL=grpc` in the Java environment configuration.
 :::
 
 ### Roll out the application pods
 
-Application pods that were previously instrumented by the v1 Operator still carry the v1 init container, agent path, and `JAVA_TOOL_OPTIONS`. Because the Collector backing those pods has been replaced, telemetry export from those pods is no longer functional. Roll out the affected workloads so that the v2 mutating webhook injects the new Java agent image and environment variables.
+Pods that still use the v1 `Java Agent` retain the v1 init container, agent path, and `JAVA_TOOL_OPTIONS`. Because the Collector backing those pods has been replaced, telemetry export from those pods is no longer functional. Roll out the affected workloads so that the v2 mutating webhook injects the new Java agent image and environment variables.
 
-1. List the deployments that opt in to Java auto-instrumentation:
+1. List Deployments with the `instrumentation.opentelemetry.io/inject-java` annotation on their Pod templates:
 
     ```bash {name=migrate:list-java-deployments}
     kubectl get deploy -A -o json | jq -r '
@@ -429,7 +434,7 @@ Application pods that were previously instrumented by the v1 Operator still carr
       | "\(.metadata.namespace) \(.metadata.name)"'
     ```
 
-2. Restart each instrumented deployment and wait for the rollout to complete. Pick one of the two approaches below based on how cautiously you need to validate.
+2. Restart each Deployment that uses Java auto-instrumentation and wait for the rollout to complete. Pick one of the two approaches below based on how cautiously you need to validate.
 
     **Option A — One deployment at a time.** Run the rollout against each Deployment individually. For large fleets, restart deployments in waves ordered by criticality so you can pause and validate after each wave.
 
@@ -438,7 +443,7 @@ Application pods that were previously instrumented by the v1 Operator still carr
     kubectl -n <namespace> rollout status deployment/<name>
     ```
 
-    **Option B — All instrumented deployments in one command.** Iterate over every Deployment that opts in to Java auto-instrumentation. This is faster but offers no built-in pause point, so prefer it for small fleets or after you have validated the change on a canary.
+    **Option B — Restart the listed Deployments in one command.** The loop selects Deployments by their Pod template annotation. If you enabled injection only at the namespace level, restart those workloads individually using Option A. This is faster but offers no built-in pause point, so prefer it for small fleets or after you have validated the change on a canary.
 
     ```bash {name=migrate:restart-all-java-deployments}
     kubectl get deploy -A -o json | jq -r '
@@ -478,7 +483,7 @@ Application pods that were previously instrumented by the v1 Operator still carr
       -o jsonpath='{range .items[*]}{.metadata.namespace}/{.metadata.name}{"\t"}{.spec.java.image}{"\n"}{end}'
     ```
 
-5. Verify that an instrumented application pod uses the new Java agent init container:
+5. Verify that the init container in a Pod with Java auto-instrumentation uses the new `Java Agent` image:
 
     ```bash {name=migrate:verify-pod-init-container}
     kubectl -n <namespace> get pod <pod-name> \
@@ -501,7 +506,7 @@ Application pods that were previously instrumented by the v1 Operator still carr
     '
     ```
 
-7. Send a test request to an instrumented application and confirm that the resulting traces and metrics appear in your tracing backend (for example, Jaeger UI or the platform Tracing console) and Prometheus.
+7. Send a test request to a workload that uses the `Java Agent` and confirm that the resulting traces and metrics appear in your tracing backend (for example, Jaeger UI or the platform Tracing console) and Prometheus.
 
 </Steps>
 
