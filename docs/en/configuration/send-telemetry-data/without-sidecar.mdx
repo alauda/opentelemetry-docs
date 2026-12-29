@@ -1,5 +1,9 @@
 ---
 weight: 20
+i18n:
+  additionalPrompts: |
+    Copy "Alauda Container Platform Distributed Tracing" verbatim in all Chinese sentences, including link text.
+    Copy every occurrence of "Alauda Container Platform Application Observability" verbatim as a single proper noun in Chinese, even inside bold text, headings, tables and search instructions. Never substitute 原生应用 or 应用可观测性 inside this name.
 ---
 
 # Sending Telemetry Data to the OpenTelemetry Collector without Sidecar Injection
@@ -66,7 +70,7 @@ Instead of injecting a sidecar, you can deploy the OpenTelemetry Collector as a 
    <Callouts>
     1. The namespace determines where the Collector resources are created.
     2. The OTLP gRPC exporter is named `otlp_grpc`. The former name `otlp` still works but is deprecated. Note that the OTLP **receiver** keeps the name `otlp`; see [Component type names](../collector/configuration-options.mdx#component-type-names).
-    3. The exporter endpoint must point to the Jaeger collector service. Replace `<jaeger-instance-name>-collector:4317` with the actual service name of your Jaeger deployment.
+    3. In `<jaeger-instance-name>-collector:4317`, replace `<jaeger-instance-name>-collector` with the DNS name of your Jaeger Collector Service. Change `4317` only if your Service uses a different OTLP gRPC port.
    </Callouts>
 
 2. Set the environment variables in the container with your instrumented application to send telemetry data to the Collector:

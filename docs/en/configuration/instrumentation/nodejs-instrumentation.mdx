@@ -1,16 +1,19 @@
 ---
 weight: 90
+i18n:
+  additionalPrompts: |
+    In Chinese, translate "instrumentation" as 插桩, "auto-instrumentation" as 自动插桩, and "instrumented" as 已插桩的. Keep the Kubernetes resource kind Instrumentation in English.
 ---
 
 # Node.js Auto-instrumentation
 
-The Node.js auto-instrumentation provides automatic telemetry collection for Node.js applications, including popular frameworks like Express, Fastify, and Nest.js. This instrumentation captures traces, metrics, and logs from Node.js applications without requiring code modifications.
+Node.js auto-instrumentation collects traces, metrics, and logs from Node.js workloads without requiring code changes. Supported frameworks include Express, Fastify, and Nest.js.
 
-The Operator injects the OpenTelemetry Node.js automatic instrumentation into Node.js application containers, configuring it to instrument common libraries and frameworks automatically. This enables comprehensive observability for Node.js workloads running in Kubernetes.
+The Operator injects OpenTelemetry auto-instrumentation into containers running Node.js. It configures the Node.js runtime to instrument common libraries and frameworks automatically.
 
 ## Enabling Node.js Instrumentation
 
-To enable auto-instrumentation for Node.js applications, annotate your pod or namespace:
+To enable auto-instrumentation for Node.js workloads, annotate your pod or namespace:
 
 ```yaml
 apiVersion: v1

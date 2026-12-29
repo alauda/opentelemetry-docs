@@ -1,10 +1,14 @@
 ---
 weight: 40
+i18n:
+  additionalPrompts: |
+    In Chinese, translate "application" and "applications" as 应用, never 原生应用.
+    In Chinese, translate "instrumentation" as 插桩, "auto-instrumentation" as 自动插桩, and "instrumented" as 已插桩的. Keep the Kubernetes resource kind Instrumentation in English.
 ---
 
 # Exporter Configuration
 
-Exporters define how telemetry data is sent from instrumented applications to observability backends. The Instrumentation custom resource allows you to configure exporter settings that control the destination and format of telemetry data.
+Exporters send telemetry data from workloads with OpenTelemetry instrumentation to observability backends. Use the `Instrumentation` custom resource to configure the destination and format of the data.
 
 ## Basic Exporter Configuration
 
