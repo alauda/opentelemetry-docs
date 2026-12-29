@@ -16,6 +16,7 @@ Instead of injecting a sidecar, you can deploy the OpenTelemetry Collector as a 
 - **Alauda Container Platform Distributed Tracing** (previously **Alauda Build of Jaeger v2**) is installed and deployed.
 - An active ACP CLI (`kubectl`) session by a cluster administrator with the `cluster-admin` role.
 - Enable Automatic RBAC creation by following the instructions in [Procedure](../../installing/rbac-resources.mdx#procedure).
+- Create the `observability` namespace if it does not already exist (`kubectl create namespace observability`). Replace `myapp:latest` with your instrumented application image.
 
 ## Procedure
 
@@ -75,7 +76,7 @@ Instead of injecting a sidecar, you can deploy the OpenTelemetry Collector as a 
 
 2. Set the environment variables in the container with your instrumented application to send telemetry data to the Collector:
 
-   ```yaml
+   ```bash
    kubectl apply -f - <<EOF
    apiVersion: apps/v1
    kind: Deployment

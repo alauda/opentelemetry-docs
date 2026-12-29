@@ -8,7 +8,7 @@
 # 说明:
 #   - 文档步骤 2（示例应用 my-app）使用 myapp:latest 占位镜像不可运行，不在测试范围内，
 #     故该代码块不加 {name=} 标注；
-#   - 文档未包含 observability 命名空间的创建与清理步骤，由本脚本负责（命名空间由本脚本
+#   - 按文档前置条件准备 observability 命名空间，由本脚本负责清理（命名空间由本脚本
 #     创建时会打上标签，cleanup 仅删除带该标签的命名空间，避免误删环境上同名命名空间）；
 #   - exporter endpoint "<jaeger-instance-name>-collector:4317" 为占位值，不影响 Collector
 #     的部署与启动（无遥测数据流入时不会触发导出），保持原样不做替换。
@@ -75,8 +75,7 @@ test_without_sidecar() {
     fi
 
     # 步骤 2: 以 deployment 模式部署 Collector（processors 含 k8s_attributes）
-    # 注意: 文档该代码块的语言标记是 yaml，runme run 对 yaml 块只回显内容不执行（且返回 0），
-    #       因此改用 runme print 取出命令内容后 eval 执行。
+    # 取出文档的 heredoc，在当前测试进程的集群上下文中执行。
     log_info "步骤 2: 部署 OpenTelemetryCollector（deployment 模式，含 k8s_attributes 处理器）"
     local deploy_cmd
     deploy_cmd=$(runme print no-sidecar:deploy-collector) || {

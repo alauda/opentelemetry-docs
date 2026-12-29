@@ -18,14 +18,22 @@ To send traces to a Jaeger instance, deploy an OpenTelemetry Collector in `deplo
 
 ## Procedure \{#procedure}
 
-1. Create an `OpenTelemetryCollector` resource:
+1. Check for an existing forwarding Collector:
 
-   ```yaml
+   ```bash
+   kubectl -n jaeger-system get opentelemetrycollectors
+   ```
+
+   If you followed the Distributed Tracing installation guide and already have an `otel` forwarding Collector, send OTLP traces to `otel-collector.jaeger-system.svc.cluster.local:4317` and skip the creation step. Use that endpoint in the test Pod below. Applying a different configuration to the same resource can remove the metrics pipeline, load balancing, or namespace suffix processing.
+
+2. For a separate, basic forwarding path, create a Collector named `forward-traces`. Check that this name is unused. This example sends traces directly to Jaeger and does not add namespace suffixes. For multi-tenant tracing or service performance monitoring, use the forwarding Collector configured by the Distributed Tracing guide.
+
+   ```bash
    kubectl apply -f - <<EOF
    apiVersion: opentelemetry.io/v1beta1
    kind: OpenTelemetryCollector
    metadata:
-     name: otel
+     name: forward-traces
      namespace: jaeger-system # [!code callout]
    spec:
      mode: deployment
@@ -73,12 +81,19 @@ To send traces to a Jaeger instance, deploy an OpenTelemetry Collector in `deplo
     4. This trace pipeline accepts Jaeger, OTLP, and Zipkin traffic. Configure your instrumented applications to send traces by using one of these receiver protocols.
    </Callouts>
 
+   Wait for the new Collector to become available:
+
+   ```bash
+   kubectl -n jaeger-system wait --for=create deployment/forward-traces-collector --timeout=120s
+   kubectl -n jaeger-system rollout status deployment/forward-traces-collector --timeout=300s
+   ```
+
 After the Collector is running, instrumented applications can send trace data to the Collector service endpoint, and the Collector forwards the traces to Jaeger.
 
 :::tip
 You can deploy `telemetrygen` as a test client:
 
-```yaml
+```bash
 kubectl apply -f - <<EOF
 apiVersion: v1
 kind: Pod
@@ -97,7 +112,7 @@ spec:
       image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:latest
       args:
         - traces
-        - --otlp-endpoint=otel-collector.jaeger-system.svc.cluster.local:4317
+        - --otlp-endpoint=forward-traces-collector.jaeger-system.svc.cluster.local:4317
         - --otlp-insecure
         - --duration=150s
         - --interval=5s
