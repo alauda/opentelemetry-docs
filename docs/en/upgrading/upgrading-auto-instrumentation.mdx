@@ -1,10 +1,14 @@
 ---
 weight: 20
+i18n:
+  additionalPrompts: |
+    In Chinese, keep the full product name "Alauda Container Platform Application Observability" in English, including in headings, links, and tables.
+    In Chinese, keep "agent" and "agents" as "Agent" (for example, Java Agent). Use this term for the instrumentation software, never 智能体.
 ---
 
 # Upgrading the Auto-instrumentation Agents
 
-Each `Instrumentation` resource names the agent image it injects in `spec.<language>.image`, and the agent is copied into the application pod by an init container that the Operator injects when the pod is admitted. Upgrading an agent therefore has two parts:
+In the `Instrumentation` resource, `spec.<language>.image` specifies the container image that provides the auto-instrumentation agent. For example, when a Java Pod is admitted, the Operator injects an init container that copies the Java agent JAR into a shared volume. Upgrading the agent involves two steps.
 
 1. Updating the image reference in the `Instrumentation` resource
 2. Restarting the instrumented workloads, because a running pod keeps the agent version it started with
