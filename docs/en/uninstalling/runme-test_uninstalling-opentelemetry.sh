@@ -18,24 +18,29 @@ source "$FRAMEWORK_ROOT/framework/verify.sh"
 
 # 私有辅助：查询并删除 namespace-scoped 资源
 # 用法: _delete_namespaced_by_template <kind-名称> <get-runme-块> <delete-runme-块>
-# 流程:
-#   1. 执行 get-* 块拿到 "kubectl get ... --all-namespaces" 表格输出
-#   2. 跳过表头与 "No resources found"，解析每行的 NAMESPACE / NAME
-#   3. 用 runme print 取 delete-* 模板，把 <name> / <namespace> 占位替换为真实值后 eval
-#   4. 校验输出包含 "deleted" 关键字
-#   5. 若 get-* 返回空，幂等地跳过本步骤
+# 沿用文档的查询范围，直接读取 JSON，让 stderr 上的告警与资源数据分离。
 _delete_namespaced_by_template() {
     local kind="$1" get_block="$2" delete_block="$3"
 
     log_info "查询 $kind 资源"
-    local list_output
-    list_output=$(runme run "$get_block" 2>&1) || {
-        log_error "查询 $kind 资源失败: $list_output"
+    local get_cmd list_output rows
+    local -a get_args delete_args
+    get_cmd=$(runme print "$get_block") || return 1
+    read -r -a get_args <<< "${get_cmd//$'\r'/}"
+    [[ "${get_args[*]}" == "kubectl get ${kind,,} --all-namespaces" ]] || {
+        log_error "无法识别查询命令 $get_block"
         return 1
     }
-
-    local rows
-    rows=$(echo "$list_output" | awk 'NR>1 && $0 !~ /No resources/ && NF >= 2 {print $1, $2}')
+    list_output=$("${get_args[@]}" -o json) || {
+        log_error "查询 $kind 资源失败"
+        return 1
+    }
+    rows=$(jq -er '
+        if (.items | type) != "array" then error("无效的资源列表") else . end |
+        [.items[].metadata |
+            if (.namespace // "") == "" or (.name // "") == "" then error("资源缺少 namespace 或 name")
+            else [.namespace, .name] | @tsv end
+        ] | join("\n")' <<< "$list_output") || return 1
 
     if [ -z "$rows" ]; then
         log_info "没有 $kind 资源，跳过删除"
@@ -43,13 +48,14 @@ _delete_namespaced_by_template() {
     fi
 
     local delete_template
-    delete_template=$(runme print "$delete_block")
+    delete_template=$(runme print "$delete_block") || return 1
     if [ -z "$delete_template" ]; then
         log_error "无法获取 $kind 删除模板: $delete_block"
         return 1
     fi
 
-    while read -r ns name; do
+    local ns name
+    while IFS=$'\t' read -r ns name; do
         if [ -z "$ns" ] || [ -z "$name" ]; then
             continue
         fi
@@ -57,7 +63,8 @@ _delete_namespaced_by_template() {
         cmd="${cmd//<namespace>/$ns}"
         log_info "删除 $kind/$name in ns=$ns"
         local output
-        output=$(eval "$cmd" 2>&1) || {
+        read -r -a delete_args <<< "${cmd//$'\r'/}"
+        output=$("${delete_args[@]}" 2>&1) || {
             log_error "删除 $kind/$name 失败: $output"
             return 1
         }
